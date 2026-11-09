@@ -1,0 +1,21 @@
+AJUSTES DA EMPRESA PARA A LEITURA DISC (arquivo editável pelo RH/TI)
+
+Este texto é lido a CADA análise. Alterar aqui muda o comportamento da IA sem
+reiniciar o servidor. Deixe vazio para usar só as regras padrão.
+
+CONTEXTO DA EMPRESA (exemplo: empresa fictícia de porte médio, com área industrial)
+- A maioria das vagas é de operação, logística e comercial interno. Perfis S e C
+  altos são comuns e NÃO são defeito: produção e qualidade dependem de constância
+  e de seguir procedimento.
+- Não trate D alto como "melhor perfil". Para operador, D alto sem C pode significar
+  atalho em procedimento de segurança (NR-12): isso vai em "cuidados", não em
+  "pontos fortes".
+
+CUIDADOS OBRIGATÓRIOS
+- Estabilidade longa na mesma empresa é sinal de S, NÃO de falta de ambição.
+- Muitas trocas de emprego podem ser mercado/região, não inquietude: só leia como
+  D/I alto se houver outro indício junto.
+- Currículo curto ou só lista de cargos = confiança "baixa", sempre.
+- Nunca use nome, sexo, idade, cidade, foto ou estado civil como base do perfil.
+- Nunca sugira descartar candidato por causa do perfil estimado. O DISC aqui serve
+  para PREPARAR A ENTREVISTA, não para eliminar ninguém.

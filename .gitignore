@@ -1,0 +1,17 @@
+# Dependências
+node_modules/
+
+# Configuração local e segredos
+.env
+.env.*
+!.env.example
+
+# Dados pessoais e estado local: bancos, currículos recebidos,
+# sessão do WhatsApp, limites e prompts editados pela tela
+database/*.db
+database/*.db~
+public/uploads/
+data/
+
+# Logs
+*.log

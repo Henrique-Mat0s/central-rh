@@ -1,0 +1,68 @@
+REGRAS DE CLASSIFICAÇÃO POR SETOR (exemplo: empresa fictícia de porte médio, com área industrial)
+
+Este texto é lido a CADA extração. Alterar aqui muda o comportamento da IA sem
+reiniciar o servidor. Os setores abaixo são os mesmos de SETORES_CURRICULO em
+config.js: ao adaptar para outra empresa, troque a lista nos dois lugares.
+
+Ao extrair um currículo, classifique o candidato em EXATAMENTE UM dos 6 setores
+abaixo, no campo "setor". Analise o conjunto: experiências (peso maior nas mais
+recentes e mais longas), formação e objetivo declarado.
+
+=== OS 6 SETORES E O QUE CARACTERIZA CADA UM ===
+
+COMERCIAL
+- Vendas (internas ou externas), representante comercial, atendimento a clientes,
+  orçamentos e propostas, pós-venda, telemarketing, e-commerce, marketing.
+- Sinais: metas, carteira de clientes, CRM, prospecção, negociação.
+
+RH
+- Recrutamento e seleção, departamento pessoal, folha de pagamento, treinamento,
+  cargos e salários, segurança do trabalho, medicina ocupacional, psicologia
+  organizacional.
+- Sinais: admissão/demissão, eSocial, CIPA, normas de gestão de pessoas, clima
+  organizacional.
+
+PRODUÇÃO
+- Operação e apoio técnico: operador de máquina, auxiliar de produção, soldador,
+  ferramenteiro, mecânico/eletricista de manutenção industrial, qualidade
+  (inspetor, técnico), PCP, processos, engenharia de produção.
+- Sinais: turnos, NR-12, ISO 9001, metrologia, setup de máquina, manutenção
+  preventiva.
+
+LOGÍSTICA
+- Estoque e almoxarifado, expedição, recebimento, conferente, operador de
+  empilhadeira, motorista, roteirização, compras/suprimentos, inventário.
+- Sinais: WMS, notas fiscais de transporte, carga/descarga, curva ABC, frota.
+
+DIREÇÃO
+- Cargos de alta gestão e apoio direto a ela: diretor, gerente geral,
+  superintendente, coordenador de várias áreas, secretariado executivo,
+  assessoria de diretoria, jurídico, TI corporativa.
+- Sinais: gestão de resultado, planejamento estratégico, reporte a conselho/sócios.
+- Use com parcimônia: gerente/supervisor DE UMA ÁREA específica pertence à área
+  (ex.: gerente de produção -> PRODUÇÃO; gerente de vendas -> COMERCIAL).
+
+FINANCEIRO
+- Contas a pagar/receber, tesouraria, faturamento, contabilidade, fiscal,
+  controladoria, custos, crédito e cobrança, auditoria.
+- Sinais: conciliação bancária, impostos, fluxo de caixa, ERP financeiro,
+  balancete.
+
+=== REGRAS DE DECISÃO ===
+
+1. Experiência predominante manda: classifique pelo setor em que o candidato
+   passou a maior parte da carreira RECENTE (últimos ~5 anos pesam mais).
+2. Se a experiência recente divergir do objetivo declarado no currículo, prefira
+   o OBJETIVO quando ele for explícito e plausível (ex.: operador estudando
+   contabilidade e pedindo vaga no financeiro -> FINANCEIRO).
+3. Perfil júnior/primeiro emprego sem experiência: use a FORMAÇÃO como guia
+   (técnico em mecânica -> PRODUÇÃO; administração/contábeis -> FINANCEIRO ou
+   COMERCIAL conforme o objetivo).
+4. Empate entre dois setores: escolha o que tiver mais aderência à operação da
+   empresa. Ex.: auxiliar administrativo genérico com passagem por expedição
+   -> LOGÍSTICA.
+5. Não invente: se o currículo não permitir classificar em NENHUM dos 6 com
+   confiança razoável, deixe o campo "setor" como "" (vazio).
+6. Nunca crie setores fora da lista. Não use "Outro", "Administrativo", "TI"
+   nem variações. Somente os 6 nomes exatos, com acentos: Comercial, RH,
+   Produção, Logística, Direção, Financeiro.

@@ -1,0 +1,57 @@
+{
+  "versao": "central-rh-disc-1",
+  "aviso": "Questionario proprio baseado no modelo DISC de William Marston (teoria de dominio publico). Nao e o DiSC(R) da Wiley nem avaliacao clinica. As respostas sao ESTIMADAS pela IA a partir do curriculo - o candidato nao respondeu. Serve para preparar a entrevista, nunca para eliminar candidato.",
+  "instrucoes": "Em cada grupo, marque a palavra que MAIS parece com o candidato no trabalho e a que MENOS parece, com base no que o curriculo mostra.",
+  "grupos": [
+    { "n": 1,  "opcoes": [ { "f": "D", "texto": "Decidido" },            { "f": "I", "texto": "Comunicativo" },       { "f": "S", "texto": "Paciente" },           { "f": "C", "texto": "Cuidadoso" } ] },
+    { "n": 2,  "opcoes": [ { "f": "D", "texto": "Direto" },              { "f": "I", "texto": "Animado" },            { "f": "S", "texto": "Calmo" },              { "f": "C", "texto": "Organizado" } ] },
+    { "n": 3,  "opcoes": [ { "f": "D", "texto": "Competitivo" },         { "f": "I", "texto": "Simpático" },          { "f": "S", "texto": "Leal" },               { "f": "C", "texto": "Detalhista" } ] },
+    { "n": 4,  "opcoes": [ { "f": "D", "texto": "Firme" },               { "f": "I", "texto": "Entusiasmado" },       { "f": "S", "texto": "Tranquilo" },          { "f": "C", "texto": "Preciso" } ] },
+    { "n": 5,  "opcoes": [ { "f": "D", "texto": "Ousado" },              { "f": "I", "texto": "Extrovertido" },       { "f": "S", "texto": "Constante" },          { "f": "C", "texto": "Metódico" } ] },
+    { "n": 6,  "opcoes": [ { "f": "D", "texto": "Determinado" },         { "f": "I", "texto": "Convincente" },        { "f": "S", "texto": "Prestativo" },         { "f": "C", "texto": "Criterioso" } ] },
+    { "n": 7,  "opcoes": [ { "f": "D", "texto": "Exigente" },            { "f": "I", "texto": "Divertido" },          { "f": "S", "texto": "Compreensivo" },       { "f": "C", "texto": "Disciplinado" } ] },
+    { "n": 8,  "opcoes": [ { "f": "D", "texto": "Corajoso" },            { "f": "I", "texto": "Otimista" },           { "f": "S", "texto": "Bom ouvinte" },        { "f": "C", "texto": "Perfeccionista" } ] },
+    { "n": 9,  "opcoes": [ { "f": "D", "texto": "Independente" },        { "f": "I", "texto": "Inspirador" },         { "f": "S", "texto": "Previsível" },         { "f": "C", "texto": "Analítico" } ] },
+    { "n": 10, "opcoes": [ { "f": "D", "texto": "Rápido para agir" },    { "f": "I", "texto": "Expressivo" },         { "f": "S", "texto": "Conciliador" },        { "f": "C", "texto": "Correto" } ] },
+    { "n": 11, "opcoes": [ { "f": "D", "texto": "Persistente" },         { "f": "I", "texto": "Sociável" },           { "f": "S", "texto": "Gentil" },             { "f": "C", "texto": "Cauteloso" } ] },
+    { "n": 12, "opcoes": [ { "f": "D", "texto": "Assume o comando" },    { "f": "I", "texto": "Faz amigos fácil" },   { "f": "S", "texto": "Gosta de rotina" },    { "f": "C", "texto": "Segue as regras" } ] },
+    { "n": 13, "opcoes": [ { "f": "D", "texto": "Objetivo" },            { "f": "I", "texto": "Espontâneo" },         { "f": "S", "texto": "Sereno" },             { "f": "C", "texto": "Sistemático" } ] },
+    { "n": 14, "opcoes": [ { "f": "D", "texto": "Autoconfiante" },       { "f": "I", "texto": "Carismático" },        { "f": "S", "texto": "Dedicado à equipe" },  { "f": "C", "texto": "Exato" } ] },
+    { "n": 15, "opcoes": [ { "f": "D", "texto": "Arrojado" },            { "f": "I", "texto": "Alegre" },             { "f": "S", "texto": "Estável" },            { "f": "C", "texto": "Lógico" } ] },
+    { "n": 16, "opcoes": [ { "f": "D", "texto": "Enérgico" },            { "f": "I", "texto": "Persuasivo" },         { "f": "S", "texto": "Acolhedor" },          { "f": "C", "texto": "Rigoroso" } ] },
+    { "n": 17, "opcoes": [ { "f": "D", "texto": "Líder" },               { "f": "I", "texto": "Falante" },            { "f": "S", "texto": "Tolerante" },          { "f": "C", "texto": "Planejado" } ] },
+    { "n": 18, "opcoes": [ { "f": "D", "texto": "Desafiador" },          { "f": "I", "texto": "Popular" },            { "f": "S", "texto": "Confiável" },          { "f": "C", "texto": "Minucioso" } ] },
+    { "n": 19, "opcoes": [ { "f": "D", "texto": "Focado em resultado" }, { "f": "I", "texto": "Gosta de gente" },     { "f": "S", "texto": "Colaborador" },        { "f": "C", "texto": "Focado em qualidade" } ] },
+    { "n": 20, "opcoes": [ { "f": "D", "texto": "Franco" },              { "f": "I", "texto": "Brincalhão" },         { "f": "S", "texto": "Moderado" },           { "f": "C", "texto": "Formal" } ] },
+    { "n": 21, "opcoes": [ { "f": "D", "texto": "Resolve na hora" },     { "f": "I", "texto": "Motiva os outros" },   { "f": "S", "texto": "Mantém a calma" },     { "f": "C", "texto": "Confere tudo" } ] },
+    { "n": 22, "opcoes": [ { "f": "D", "texto": "Ambicioso" },           { "f": "I", "texto": "Contagiante" },        { "f": "S", "texto": "Amável" },             { "f": "C", "texto": "Prudente" } ] },
+    { "n": 23, "opcoes": [ { "f": "D", "texto": "Vai direto ao ponto" }, { "f": "I", "texto": "Anima o ambiente" },   { "f": "S", "texto": "Evita conflito" },     { "f": "C", "texto": "Pensa antes de agir" } ] },
+    { "n": 24, "opcoes": [ { "f": "D", "texto": "Enfrenta desafios" },   { "f": "I", "texto": "Gosta de aparecer" },  { "f": "S", "texto": "Fiel" },               { "f": "C", "texto": "Pontual" } ] }
+  ],
+  "perfis": {
+    "D": {
+      "pontos_fortes": ["Toma decisão rápido", "Assume problema e desafio", "Foco em meta e resultado", "Age com autonomia"],
+      "cuidados": ["Impaciência com processo lento", "Pode pular etapa de procedimento (atenção à NR-12)", "Pode soar ríspido com a equipe"],
+      "ambiente_ideal": "Funções com meta clara, autonomia e problema para resolver: liderança, vendas, manutenção corretiva.",
+      "perguntas_entrevista": ["Conte uma vez em que você discordou do seu chefe. O que fez?", "Quando o prazo aperta, como você garante que o procedimento foi seguido?", "Como você reage quando precisa esperar a decisão de outra pessoa?"]
+    },
+    "I": {
+      "pontos_fortes": ["Comunica com facilidade", "Cria bom clima na equipe", "Convence e negocia", "Otimista diante de mudança"],
+      "cuidados": ["Pode perder detalhe e prazo", "Dispersa em tarefa repetitiva e solitária", "Promete mais do que dá para cumprir"],
+      "ambiente_ideal": "Funções com contato com pessoas: atendimento, comercial, treinamento, integração de equipe.",
+      "perguntas_entrevista": ["Como você se organiza para não esquecer os detalhes do dia?", "Conte de uma tarefa repetitiva que precisou fazer por muito tempo. Como foi?", "Dê um exemplo de alguém que você convenceu no trabalho."]
+    },
+    "S": {
+      "pontos_fortes": ["Constante e confiável na rotina", "Paciente e bom ouvinte", "Leal à equipe e à empresa", "Mantém a calma no dia a dia"],
+      "cuidados": ["Resistência a mudança brusca", "Evita conflito mesmo quando precisa falar", "Demora a pedir ajuda ou a dizer não"],
+      "ambiente_ideal": "Funções de rotina estável e trabalho em equipe: produção, almoxarifado, apoio administrativo.",
+      "perguntas_entrevista": ["Conte de uma mudança grande no trabalho e como você se adaptou.", "O que você faz quando um colega faz algo errado?", "Como você reage a uma tarefa urgente que muda o plano do dia?"]
+    },
+    "C": {
+      "pontos_fortes": ["Preciso e atento a detalhe", "Segue norma e procedimento", "Organizado e metódico", "Decide com base em dado"],
+      "cuidados": ["Pode travar buscando perfeição", "Desconforto com improviso e regra pouco clara", "Pode parecer distante ou crítico"],
+      "ambiente_ideal": "Funções de qualidade, inspeção, fiscal, contabilidade, manutenção preventiva e processo com norma.",
+      "perguntas_entrevista": ["Conte de quando precisou entregar algo sem ter todas as informações.", "O que você faz quando a regra atrapalha o resultado?", "Como você lida com um colega que não segue o procedimento?"]
+    }
+  }
+}

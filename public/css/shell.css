@@ -1,0 +1,252 @@
+/* ============================================================
+   SHELL de layout. Usa as variáveis de tema definidas em style.css
+   (--card/--borda/--texto etc.) e cuida só do esqueleto:
+   sidebar esquerda + topbar + main (coluna + widgets à direita).
+   ============================================================ */
+
+:root { --topbar-h: 61px; }   /* 38px de conteúdo + 11px×2 de padding + 1px de borda */
+
+/* O zoom vive no body, não no .csh-app: o modal de perfil é irmão do .csh-app
+   (precisa ser, por ser position:fixed) e ficava fora da escala. */
+body { zoom: var(--zoom); }
+
+.csh-app { display: flex; min-height: 100vh; }
+
+/* ---------- Sidebar ---------- */
+.csh-side {
+  width: 244px; flex-shrink: 0;
+  background: var(--card); border-right: 1px solid var(--borda);
+  display: flex; flex-direction: column;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+.csh-brand { display: flex; align-items: center; gap: 11px; padding: 18px 18px 14px; border-bottom: 1px solid var(--borda); }
+.csh-brand .logo {
+  width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+  background: var(--primario); color: #fff; display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 16px;
+}
+.csh-brand .name { font-weight: 800; font-size: 15px; color: var(--texto); line-height: 1.1; }
+.csh-brand .sub { font-size: 10px; color: var(--muted); letter-spacing: .03em; }
+.csh-nav { padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.csh-nav a {
+  display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 8px;
+  color: var(--muted); text-decoration: none; font-size: 13.5px; font-weight: 600; cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.csh-nav a:hover { background: var(--card-2); color: var(--texto); }
+.csh-nav a.active { background: color-mix(in srgb, var(--destaque) 13%, transparent); color: var(--destaque); }
+.csh-nav a .ic { width: 18px; text-align: center; opacity: .9; font-size: 14px; }
+.csh-promo {
+  margin: 8px 12px 14px; border-radius: 11px; padding: 14px;
+  background: var(--primario); color: #fff;
+}
+.csh-promo .t { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+.csh-promo .d { font-size: 11px; opacity: .82; line-height: 1.4; }
+
+/* ---------- Corpo ---------- */
+.csh-body { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+/* ---------- Topbar ---------- */
+.csh-top {
+  display: flex; align-items: center; gap: 14px; padding: 11px 20px;
+  height: var(--topbar-h);   /* fixa a altura p/ o sticky da coluna direita bater exato */
+  background: var(--card); border-bottom: 1px solid var(--borda);
+  position: sticky; top: 0; z-index: 50;
+}
+.csh-search { flex: 1; max-width: 540px; position: relative; }
+.csh-search input {
+  width: 100%; padding: 9px 12px 9px 34px; border-radius: 9px;
+  border: 1px solid var(--borda); background: var(--card-2); color: var(--texto); font-size: 13px;
+  margin-bottom: 0;   /* zera o margin global de input — desalinhava a lupa e o "Ctrl K" */
+}
+.csh-search input:focus { outline: none; border-color: var(--destaque); }
+.csh-search .ic { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.csh-search .kbd {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  font-size: 10px; color: var(--muted); border: 1px solid var(--borda); border-radius: 4px; padding: 1px 5px;
+}
+/* ---------- Painel de busca global ---------- */
+.busca-pop {
+  position: absolute; top: calc(100% + 7px); left: 0; right: 0; z-index: 120;
+  background: var(--card); border: 1px solid var(--borda); border-radius: 11px;
+  box-shadow: var(--sombra-lg); overflow: hidden;
+  max-height: min(72vh, 560px); display: none; flex-direction: column;
+}
+.busca-pop.aberto { display: flex; }
+.busca-corpo { overflow-y: auto; overscroll-behavior: contain; }
+
+.busca-grupo + .busca-grupo { border-top: 1px solid var(--borda); }
+.busca-grupo h4 {
+  font-family: var(--fonte); font-size: 9px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .16em; color: var(--muted);
+  padding: 10px 14px 6px; display: flex; gap: 7px; align-items: center;
+}
+.busca-grupo h4 .qt { color: var(--destaque); }
+
+.busca-item {
+  display: flex; align-items: flex-start; gap: 10px; padding: 8px 14px;
+  cursor: pointer; border: none; background: none; width: 100%; text-align: left;
+  font-family: inherit; color: var(--texto-2); border-left: 2px solid transparent;
+}
+/* .sel = item sob o cursor do teclado. Mesma pele do hover para que mouse e
+   setas nunca mostrem dois destaques diferentes ao mesmo tempo. */
+.busca-item:hover, .busca-item.sel { background: var(--card-2); border-left-color: var(--destaque); }
+.busca-item .ava {
+  width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0; margin-top: 1px;
+  background: var(--destaque-sf); border: 1px solid var(--borda);
+  display: flex; align-items: center; justify-content: center; font-size: 12px;
+}
+.busca-item .txt { min-width: 0; flex: 1; }
+.busca-item .t {
+  font-size: 13px; font-weight: 700; color: var(--texto);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.busca-item .s {
+  font-size: 11.5px; color: var(--muted); margin-top: 1px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.busca-item mark { background: color-mix(in srgb, var(--destaque) 22%, transparent); color: var(--texto); border-radius: 2px; padding: 0 1px; }
+.busca-item .dir { flex-shrink: 0; display: flex; align-items: center; gap: 7px; padding-top: 2px; }
+.busca-score {
+  font-family: var(--fonte); font-size: 10px; font-weight: 700;
+  color: var(--ok); font-variant-numeric: tabular-nums;
+}
+
+/* habilidades: chips numa linha só, não itens de lista */
+.busca-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 14px 12px; }
+.busca-chip {
+  font-family: var(--fonte); font-size: 10.5px; font-weight: 600;
+  padding: 4px 9px; border-radius: 3px; cursor: pointer;
+  background: color-mix(in srgb, var(--info) 8%, transparent); color: var(--info); border: 1px solid color-mix(in srgb, var(--info) 28%, transparent);
+}
+.busca-chip:hover, .busca-chip.sel { border-color: var(--destaque); color: var(--destaque); background: var(--destaque-sf); }
+.busca-chip .n { opacity: .65; margin-left: 3px; }
+
+.busca-rodape {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 14px; border-top: 1px solid var(--borda); background: var(--card-2);
+  font-size: 10.5px; color: var(--muted); flex-shrink: 0;
+}
+.busca-rodape kbd {
+  font-family: var(--fonte); font-size: 9.5px;
+  border: 1px solid var(--borda); border-radius: 3px; padding: 1px 5px; margin: 0 2px;
+  background: var(--card); color: var(--texto-2);
+}
+.busca-vazio { padding: 26px 14px; text-align: center; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+.busca-vazio b { color: var(--texto-2); }
+
+@media (max-width: 760px) {
+  /* na barra estreita o popover vira folha do topo, ancorada na viewport */
+  .busca-pop { position: fixed; top: 56px; left: 8px; right: 8px; max-height: 76vh; }
+}
+
+.csh-top .spacer { flex: 1; }
+.csh-ico {
+  position: relative; width: 38px; height: 38px; border-radius: 9px;
+  border: 1px solid var(--borda); background: var(--card-2);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  color: var(--texto-2); font-size: 15px; transition: border-color .15s, color .15s;
+}
+.csh-ico:hover { color: var(--texto); border-color: var(--destaque); }
+.csh-badge {
+  position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; padding: 0 4px;
+  border-radius: 9px; background: var(--critico); color: #fff; font-size: 10px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; border: 2px solid var(--card);
+}
+.csh-user { display: flex; align-items: center; gap: 9px; padding-left: 13px; border-left: 1px solid var(--borda); }
+.csh-user .av {
+  width: 34px; height: 34px; border-radius: 9px; background: var(--primario); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px;
+}
+.csh-user .nm { font-size: 13px; font-weight: 700; color: var(--texto); line-height: 1.15; }
+.csh-user .rl { font-size: 10.5px; color: var(--muted); }
+
+/* ---------- Main grid ---------- */
+.csh-main { display: grid; grid-template-columns: 1fr 332px; gap: var(--dens); padding: var(--dens) calc(var(--dens) * 1.12); align-items: start; }
+.csh-col { min-width: 0; }
+/* .csh-main já dá o padding externo; o .wrap dentro da coluna não pode dar de novo,
+   senão o conteúdo da esquerda desce 20px em relação aos widgets da direita. */
+.csh-col .wrap { max-width: none; margin: 0; padding: 0; }
+.csh-right { display: flex; flex-direction: column; gap: 1rem; position: sticky; top: var(--topbar-h); }
+
+/* ---------- Widgets (coluna direita) ---------- */
+.widget { background: var(--card); border: 1px solid var(--borda); border-radius: var(--radius-xl); padding: calc(var(--dens) * .72); box-shadow: var(--sombra-sm); transition: border-color var(--transition), box-shadow var(--transition); }
+.widget:hover { box-shadow: var(--sombra); }
+.widget h3 { font-size: 12px; font-weight: 700; color: var(--texto); margin-bottom: 11px; display: flex; align-items: center; justify-content: space-between; }
+.widget h3 .n { font-size: 11px; font-weight: 600; color: var(--muted); }
+.widget .add {
+  display: block; width: 100%; background: var(--primario); color: #fff; border: none; border-radius: 8px;
+  padding: 9px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; margin-bottom: 13px;
+}
+.widget .add:hover { background: var(--primario-hover); }
+/* o .vazio-state global tem 32px de padding — num widget de 332px vira um buraco */
+.widget .vazio-state { padding: 14px 8px; font-size: 12px; }
+.csh-table .vazio-state { padding: 18px 8px; }
+
+/* vagas em andamento */
+.vag-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px dashed var(--borda); }
+.vag-row:last-child { border-bottom: none; }
+.vag-row .t { font-weight: 600; color: var(--texto); font-size: 12.5px; }
+.vag-row .c { font-size: 11px; color: var(--texto-2); margin-top: 2px; }
+.vag-row .s { font-size: 10px; font-weight: 700; color: var(--ok); white-space: nowrap; }
+
+/* atividades */
+.act-row { display: flex; gap: 9px; padding: 8px 0; border-bottom: 1px dashed var(--borda); font-size: 12px; color: var(--texto-2); line-height: 1.35; }
+.act-row:last-child { border-bottom: none; }
+.act-row .dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; background: var(--destaque); }
+.act-row .when { color: var(--muted); font-size: 10.5px; }
+
+/* ---------- Tabela "Últimos currículos" (no dashboard) ---------- */
+.csh-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.csh-table th {
+  text-align: left; color: var(--muted); font-weight: 600; font-size: 10px; text-transform: uppercase;
+  letter-spacing: .06em; padding: 7px 8px; border-bottom: 1px solid var(--borda);
+}
+.csh-table td { padding: 9px 8px; border-bottom: 1px solid var(--borda); color: var(--texto-2); vertical-align: middle; }
+.csh-table tr:last-child td { border-bottom: none; }
+.csh-table .nm { color: var(--texto); font-weight: 700; }
+.csh-table tr { cursor: pointer; transition: background .12s; }
+.csh-table tr:hover { background: var(--card-2); }
+.csh-pill { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 9px; border-radius: 20px; white-space: nowrap; }
+.csh-pill.ok { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
+.csh-pill.warn { background: color-mix(in srgb, var(--atencao) 15%, transparent); color: var(--atencao); }
+.csh-pill.bad { background: color-mix(in srgb, var(--critico) 15%, transparent); color: var(--critico); }
+.csh-pill.info { background: color-mix(in srgb, var(--info) 15%, transparent); color: var(--info); }
+.csh-pill.muted { background: var(--card-2); color: var(--muted); }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 1120px) {
+  .csh-main { grid-template-columns: 1fr; }
+  .csh-right { position: static; }
+}
+@media (max-width: 760px) {
+  /* Antes: display:none — a navegação sumia por completo no celular, sem
+     hambúrguer nem substituto. Agora vira uma barra horizontal no topo. */
+  .csh-app { flex-direction: column; }
+  .csh-side {
+    width: 100%; height: auto; flex-direction: row; align-items: center;
+    position: sticky; top: 0; z-index: 60; overflow-x: auto; overflow-y: hidden;
+    border-right: none; border-bottom: 1px solid var(--borda);
+  }
+  .csh-brand { border-bottom: none; padding: 10px 14px; flex-shrink: 0; }
+  .csh-brand > div:last-child { display: none; }
+  .csh-nav { flex-direction: row; padding: 8px; gap: 4px; }
+  .csh-nav a { white-space: nowrap; padding: 8px 11px; }
+  .csh-nav a[href="/auth/logout"] { margin-top: 0 !important; }
+  .csh-promo { display: none; }
+  .csh-top { position: static; }
+  .csh-search .kbd { display: none; }
+  .csh-main { padding: 1rem .9rem; }
+}
+
+/* ---------- Marca (texto + símbolo) ---------- */
+.csh-brand { flex-direction: column; align-items: stretch; gap: 8px; }
+.csh-brand .marca { justify-content: center; padding: 2px 0; }
+.csh-brand .brand-sub {
+  font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted); text-align: center;
+}
+@media (max-width: 900px) {
+  .csh-brand { flex-direction: row; align-items: center; }
+  .csh-brand .marca-nome { font-size: 1.05rem; }
+}

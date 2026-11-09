@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Central RH — Entrar</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5f8f'/%3E%3Crect x='8' y='9' width='16' height='3' rx='1.5' fill='%23fff'/%3E%3Crect x='8' y='14.5' width='11' height='3' rx='1.5' fill='%23fff'/%3E%3Crect x='8' y='20' width='6' height='3' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem('central-rh-tema') || 'light';</script>
+  <script>
+    // Página travada: sem zoom — bloqueia Ctrl+roda, Ctrl +/-/0 e pinça.
+    addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+    addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && ['+','-','=','0'].includes(e.key)) e.preventDefault(); });
+    addEventListener('gesturestart', e => e.preventDefault());
+  </script>
+  <style>
+    .lista-setores {
+      display:flex; flex-direction:column; gap:6px; margin-top:.35rem;
+      max-height:264px; overflow-y:auto; padding-right:2px;
+    }
+    .item-setor {
+      display:flex; align-items:center; gap:11px;
+      padding:11px 14px; border:1.5px solid var(--grid); border-radius:8px;
+      background:var(--card-2); color:var(--texto); font-size:.88rem; font-weight:500;
+      cursor:pointer; user-select:none;
+      transition:border-color .14s, background .14s, box-shadow .14s;
+    }
+    .item-setor::before {
+      content:''; width:16px; height:16px; border-radius:50%; flex-shrink:0;
+      border:2px solid var(--grid); transition:border-color .14s, background .14s;
+    }
+    .item-setor:hover { border-color:var(--link); background:color-mix(in srgb, var(--destaque) 8%, transparent); }
+    .item-setor.selecionada {
+      border-color:var(--link); background:color-mix(in srgb, var(--destaque) 10%, transparent);
+      box-shadow:0 0 0 3px color-mix(in srgb, var(--destaque) 15%, transparent);
+    }
+    .item-setor.selecionada::before {
+      border-color:var(--link); background:var(--link); box-shadow:inset 0 0 0 3px var(--card);
+    }
+  </style>
+</head>
+<body>
+<div class="login-page">
+  <div class="login-card">
+    <div class="login-top">
+      <div class="marca">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" style="fill:var(--primario)"/><rect x="8" y="9" width="16" height="3" rx="1.5" fill="#fff"/><rect x="8" y="14.5" width="11" height="3" rx="1.5" fill="#fff"/><rect x="8" y="20" width="6" height="3" rx="1.5" fill="#fff"/></svg>
+        <span class="marca-nome">Central RH</span>
+      </div>
+      <div class="login-tagline">Plataforma inteligente de recrutamento</div>
+    </div>
+
+    <div class="login-body">
+      <div id="erro-login" class="msg-erro"></div>
+      <form class="login-form" onsubmit="fazerLogin(event)">
+        <div class="form-group">
+          <label>Seu setor <span class="req">*</span></label>
+          <div id="login-setores" class="lista-setores"></div>
+          <input type="hidden" id="login-setor">
+        </div>
+        <div class="form-group">
+          <label>Senha <span class="req">*</span></label>
+          <input type="password" id="login-senha" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="btn-login">
+          Entrar
+        </button>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function setBtn(id, loading) {
+    const btn = document.getElementById(id);
+    btn.disabled = loading;
+    btn.innerHTML = loading ? '<span class="spinner"></span> Aguarde...' : 'Entrar';
+  }
+
+  function mostrarErro(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.classList.add('visivel');
+  }
+
+  function limparErro(id) { document.getElementById(id).classList.remove('visivel'); }
+
+  async function fazerLogin(e) {
+    e.preventDefault();
+    limparErro('erro-login');
+    if (!document.getElementById('login-setor').value) {
+      return mostrarErro('erro-login', 'Selecione seu setor.');
+    }
+    setBtn('btn-login', true);
+    try {
+      const res = await fetch('/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          setor: document.getElementById('login-setor').value,
+          senha: document.getElementById('login-senha').value
+        })
+      });
+      const json = await res.json();
+      if (json.sucesso) { window.location.href = json.destino || '/'; return; }
+      mostrarErro('erro-login', json.erro);
+    } catch { mostrarErro('erro-login', 'Erro de conexão.'); }
+    setBtn('btn-login', false);
+  }
+
+  // Setores como lista selecionavel (escolha unica)
+  fetch('/auth/setores').then(r => r.json()).then(setores => {
+    const wrap = document.getElementById('login-setores');
+    const hidden = document.getElementById('login-setor');
+    setores.forEach(s => {
+      const item = document.createElement('div');
+      item.className = 'item-setor';
+      item.textContent = s;
+      item.onclick = () => {
+        wrap.querySelectorAll('.item-setor').forEach(b => b.classList.remove('selecionada'));
+        item.classList.add('selecionada');
+        hidden.value = s;
+        limparErro('erro-login');
+      };
+      wrap.appendChild(item);
+    });
+  }).catch(() => {});
+</script>
+</body>
+</html>

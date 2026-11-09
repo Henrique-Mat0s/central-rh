@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Recrutamento — Central RH</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5f8f'/%3E%3Crect x='8' y='9' width='16' height='3' rx='1.5' fill='%23fff'/%3E%3Crect x='8' y='14.5' width='11' height='3' rx='1.5' fill='%23fff'/%3E%3Crect x='8' y='20' width='6' height='3' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/shell.css">
+  <script>
+    // Tema E aparência resolvidos ANTES da primeira pintura. Sem isto a página
+    // carrega no padrão e "pula" para a preferência do usuário quando o init()
+    // termina o fetch de /auth/me (flash visível a cada F5).
+    (function () {
+      var r = document.documentElement;
+      r.dataset.theme = localStorage.getItem('central-rh-tema') || 'light';
+      try {
+        var c = JSON.parse(localStorage.getItem('central-rh-apar')) || {};
+        if (c.fonte) r.style.setProperty('--fonte', c.fonte);
+        if (c.tam)   r.style.setProperty('--zoom', c.tam);
+        if (c.dens)  r.style.setProperty('--dens', c.dens);
+      } catch (e) {}
+    })();
+  </script>
+  <script>
+    // Página travada: sem zoom — bloqueia Ctrl+roda, Ctrl +/-/0 e pinça.
+    addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+    addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && ['+','-','=','0'].includes(e.key)) e.preventDefault(); });
+    addEventListener('gesturestart', e => e.preventDefault());
+  </script>
+  <style>
+    /* componentes da tela; tokens e shell vêm do style.css */
+    .wrap { max-width:1320px; margin:0 auto; padding:20px; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+    @media(max-width:900px){ .grid2{ grid-template-columns:1fr; } }
+    .dropzone { border:1px dashed var(--borda); border-radius:6px; padding:26px; text-align:center; color:var(--muted); cursor:pointer; font-size:13.5px; transition:border-color .15s, background .15s; }
+    .dropzone b { color:var(--destaque); }
+    .dropzone:hover, .dropzone.hover { border-color:var(--destaque); background:var(--destaque-sf); }
+    .busca-row { display:flex; gap:.6rem; margin-bottom:1rem; }
+    .busca-row input { flex:1; }
+    .item { position:relative; border:1px solid var(--borda); border-radius:14px; padding:calc(var(--dens) * .78) calc(var(--dens) * .82); background:var(--card-2); margin-bottom:calc(var(--dens) * .5); transition:border-color var(--transition), transform var(--transition), box-shadow var(--transition); }
+    .item:hover { border-color:var(--destaque); transform:translateY(-1px); box-shadow:var(--sombra-sm); }
+    .item .l1 { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+    .item .nome { font-weight:700; font-size:14px; color:var(--texto); }
+    .item .meta { color:var(--muted); font-family:var(--fonte); font-size:10.5px; margin:.3rem 0 .5rem; }
+    /* Sexo estimado pelo nome: sublinhado pontilhado avisa que é palpite, sem roubar a
+       leitura da linha. O title (hover) diz o porquê. */
+    .item .meta .meta-est { border-bottom:1px dotted var(--muted); cursor:help; }
+    .item .resumo { font-size:12.5px; color:var(--texto-2); line-height:1.55; }
+    .contato-row { display:flex; flex-wrap:wrap; gap:8px; margin:.4rem 0 .1rem; }
+    .contato { display:inline-flex; align-items:center; gap:5px; font-family:var(--fonte); font-size:10.5px; font-weight:600; text-decoration:none; padding:4px 11px; border-radius:999px; border:1px solid var(--borda); color:var(--info); background:transparent; }
+    .contato:hover { border-color:var(--destaque); color:var(--destaque); }
+    .contato.wa { color:var(--ok); border-color:color-mix(in srgb, var(--ok) 40%, transparent); }
+    .tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:.5rem; }
+    .tag { font-family:var(--fonte); font-size:10px; font-weight:600; padding:4px 10px; border-radius:999px; background:color-mix(in srgb, var(--info) 8%, transparent); color:var(--info); border:1px solid color-mix(in srgb, var(--info) 28%, transparent); }
+    .nota { font-family:var(--fonte); font-weight:700; font-size:1.5rem; font-variant-numeric:tabular-nums; }
+    .nota.alta{ color:var(--ok); } .nota.media{ color:var(--atencao); } .nota.baixa{ color:var(--critico); }
+    .rec-badge, .st-badge { display:inline-flex; align-items:center; gap:5px; font-family:var(--fonte); font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; padding:4px 10px; border-radius:999px; border:1px solid; white-space:nowrap; }
+    .rec-Entrevistar{ background:color-mix(in srgb, var(--ok) 10%, transparent); color:var(--ok); border-color:color-mix(in srgb, var(--ok) 40%, transparent); }
+    .rec-Talvez{ background:color-mix(in srgb, var(--atencao) 10%, transparent); color:var(--atencao); border-color:color-mix(in srgb, var(--atencao) 40%, transparent); }
+    .rec-Descartar{ background:color-mix(in srgb, var(--critico) 10%, transparent); color:var(--critico); border-color:color-mix(in srgb, var(--critico) 40%, transparent); }
+    .st-badge { background:var(--card); color:var(--muted); border-color:var(--borda); }
+    .st-Aberta { background:color-mix(in srgb, var(--ok) 12%, transparent); color:var(--ok); border-color:color-mix(in srgb, var(--ok) 40%, transparent); }
+    .st-Pausada { background:color-mix(in srgb, var(--atencao) 12%, transparent); color:var(--atencao); border-color:color-mix(in srgb, var(--atencao) 40%, transparent); }
+    .st-Encerrada { background:var(--card-2); color:var(--muted); border-color:var(--borda); }
+    .aviso { background:color-mix(in srgb, var(--atencao) 8%, transparent); border:1px solid color-mix(in srgb, var(--atencao) 35%, transparent); color:var(--atencao); padding:11px 14px; border-radius:6px; font-size:12.5px; line-height:1.55; margin-bottom:1rem; }
+    .vazio-state { text-align:center; color:var(--muted); padding:32px; font-size:13px; }
+    .small { font-size:11.5px; color:var(--muted); }
+    .hide { display:none !important; }
+    .wpp-status { border:1px solid var(--borda); border-radius:6px; padding:12px 14px; margin:.6rem 0; background:var(--card-2); }
+    .wpp-status .row { display:flex; justify-content:space-between; gap:12px; padding:5px 0; font-size:12.5px; border-bottom:1px dashed var(--borda); }
+    .wpp-status .row:last-child { border-bottom:none; }
+    .wpp-status .k { color:var(--muted); }
+    .wpp-status .v { font-weight:600; color:var(--texto); text-align:right; }
+    .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+    .dot.on { background:var(--ok); } .dot.off { background:var(--critico); } .dot.warn { background:var(--atencao); }
+    #iaBase { font-family:var(--fonte); font-size:11px; line-height:1.6; }
+    /* Ícones SVG (substituem os emojis) */
+    svg.icon { width:1.05em; height:1.05em; vertical-align:-.15em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+    .csh-nav a .ic { display:inline-flex; align-items:center; justify-content:center; }
+    .csh-nav a .ic .icon { width:18px; height:18px; }
+    .csh-search .ic { position:absolute; left:11px; top:50%; transform:translateY(-50%); color:var(--muted); display:inline-flex; }
+    .csh-ico .icon, #btnTema .icon { width:18px; height:18px; }
+    .ava .icon, .av .icon { width:58%; height:58%; opacity:.75; }
+    .btn .icon { margin-right:.35em; }
+    a.contato .icon { margin-right:.3em; }
+  </style>
+</head>
+<body>
+
+<!-- Sprite de ícones SVG (estilo traço). Uso: svg.icon + use apontando para o id do símbolo. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+</svg>
+
+<div class="csh-app">
+  <aside class="csh-side">
+    <div class="csh-brand">
+      <div class="marca">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" style="fill:var(--primario)"/><rect x="8" y="9" width="16" height="3" rx="1.5" fill="#fff"/><rect x="8" y="14.5" width="11" height="3" rx="1.5" fill="#fff"/><rect x="8" y="20" width="6" height="3" rx="1.5" fill="#fff"/></svg>
+        <span class="marca-nome">Central RH</span>
+      </div>
+      <div class="brand-sub">Recrutamento</div>
+    </div>
+    <nav class="csh-nav">
+      <a class="active" data-tab="dash" onclick="setTab('dash')"><span class="ic"><svg class="icon"><use href="#i-grid"/></svg></span> Perfis</a>
+      <a data-tab="vagas" onclick="setTab('vagas')"><span class="ic"><svg class="icon"><use href="#i-briefcase"/></svg></span> Vagas &amp; Triagem</a>
+      <a id="csh-nav-config" data-tab="config" onclick="setTab('config')"><span class="ic"><svg class="icon"><use href="#i-settings"/></svg></span> Configuração</a>
+      <a href="/auth/logout" style="margin-top:auto;"><span class="ic"><svg class="icon"><use href="#i-power"/></svg></span> Sair</a>
+    </nav>
+    <div class="csh-promo">
+      <div class="t">Plataforma inteligente de recrutamento</div>
+      <div class="d">Triagem automática por IA nos currículos recebidos.</div>
+    </div>
+  </aside>
+
+  <div class="csh-body">
+    <header class="csh-top">
+      <div class="csh-search">
+        <span class="ic"><svg class="icon"><use href="#i-search"/></svg></span>
+        <input id="cshSearch" placeholder="Pesquisar candidatos, vagas, habilidades..."
+               autocomplete="off" role="combobox" aria-expanded="false"
+               aria-controls="buscaPop" aria-autocomplete="list">
+        <span class="kbd">Ctrl K</span>
+        <div class="busca-pop" id="buscaPop" role="listbox" aria-label="Resultados da busca">
+          <div class="busca-corpo" id="buscaCorpo"></div>
+          <div class="busca-rodape">
+            <span><kbd>↑</kbd><kbd>↓</kbd> navegar · <kbd>⏎</kbd> abrir · <kbd>esc</kbd> fechar</span>
+            <span id="buscaTempo"></span>
+          </div>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <div class="csh-ico" id="cshBell" title="Falhas / pendentes — clique para ver" style="cursor:pointer;" role="button" tabindex="0" onclick="verFalhasPendentes()"><svg class="icon"><use href="#i-bell"/></svg><span class="csh-badge" id="cshBellN">0</span></div>
+      <div class="csh-ico" id="cshMail" title="Currículos recebidos por e-mail — clique para ver" style="cursor:pointer;" role="button" tabindex="0" onclick="verPorEmail()"><svg class="icon"><use href="#i-mail"/></svg><span class="csh-badge" id="cshMailN">0</span></div>
+      <button class="csh-ico" id="btnTema" onclick="alternarTema()" title="Tema"><svg class="icon"><use href="#i-sun"/></svg></button>
+      <div class="csh-user">
+        <div class="av" id="avatar">?</div>
+        <div><div class="nm" id="nome">—</div><div class="rl" id="cshRole">—</div></div>
+      </div>
+    </header>
+
+    <div class="csh-main">
+      <div class="csh-col">
+        <div class="wrap">
+  <div id="avisoIA" class="aviso hide">
+    A extração por IA está indisponível: o TI precisa configurar a <b>chave Groq</b> na aba Configuração.
+  </div>
+
+  <!-- ===== DASHBOARD ===== -->
+  <div class="page" id="pg-dash">
+    <div class="filtros-dash">
+      <select id="f-setor" onchange="atualizarArea()"><option value="">Setor: todos</option></select>
+      <select id="f-esc" onchange="atualizarArea()"><option value="">Escolaridade: todas</option></select>
+      <select id="f-cidade" onchange="atualizarArea()"><option value="">Cidade: todas</option></select>
+      <select id="f-sexo" onchange="atualizarArea()" title="Usa o sexo declarado no currículo. Quando o currículo não declara, é estimado pelo primeiro nome — pode errar em nome neutro, estrangeiro ou abreviado."><option value="">Sexo: todos</option></select>
+      <select id="f-disc" onchange="atualizarArea()" title="Perfil DISC ESTIMADO pela IA a partir do currículo. Só aparece para quem já teve a análise gerada no perfil — não é teste aplicado."><option value="">DISC: todos</option></select>
+      <select id="f-idade" onchange="atualizarArea()">
+        <option value="">Idade: todas</option>
+        <option value="ate25">Até 25 anos</option>
+        <option value="26-35">26 a 35 anos</option>
+        <option value="36-45">36 a 45 anos</option>
+        <option value="46+">46 anos ou mais</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" onclick="limparFiltros()">Limpar</button>
+      <span id="f-info" class="small"></span>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi kpi-ring">
+        <div class="anel-wrap">
+          <svg class="anel" viewBox="0 0 120 120">
+            <defs><linearGradient id="gMag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--destaque)"/><stop offset="1" style="stop-color:var(--primario)"/></linearGradient></defs>
+            <circle class="anel-track" cx="60" cy="60" r="50"/>
+            <circle class="anel-arco" id="r-total" cx="60" cy="60" r="50" stroke="url(#gMag)"/>
+          </svg>
+          <div class="anel-num" id="k-total">–</div>
+        </div>
+        <div class="l">Currículos no banco</div>
+      </div>
+      <div class="kpi kpi-ring">
+        <div class="anel-wrap">
+          <svg class="anel" viewBox="0 0 120 120">
+            <defs><linearGradient id="gAzu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--destaque)"/><stop offset="1" style="stop-color:var(--primario)"/></linearGradient></defs>
+            <circle class="anel-track" cx="60" cy="60" r="50"/>
+            <circle class="anel-arco" id="r-analisados" cx="60" cy="60" r="50" stroke="url(#gAzu)"/>
+          </svg>
+          <div class="anel-num" id="k-analisados">–</div>
+        </div>
+        <div class="l">Analisados pela IA</div>
+        <div class="sub" id="k-analisados-sub"></div>
+      </div>
+      <div class="kpi kpi-ring">
+        <div class="anel-wrap">
+          <svg class="anel" viewBox="0 0 120 120">
+            <defs><linearGradient id="gCia" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--destaque)"/><stop offset="1" style="stop-color:var(--primario)"/></linearGradient></defs>
+            <circle class="anel-track" cx="60" cy="60" r="50"/>
+            <circle class="anel-arco" id="r-vagas" cx="60" cy="60" r="50" stroke="url(#gCia)"/>
+          </svg>
+          <div class="anel-num" id="k-vagas">–</div>
+        </div>
+        <div class="l">Vagas abertas</div>
+      </div>
+    </div>
+    <div class="card" id="cardLimite" style="margin-top:1rem;"><div class="card-body">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+        <div>
+          <div class="card-title" style="margin:0;">Leituras de hoje <span id="limite-badge"></span></div>
+          <div class="card-desc" style="margin:.2rem 0 0;">Limite diário de currículos processados pela IA.</div>
+        </div>
+        <div style="font-family:var(--fonte); font-size:1.5rem; font-weight:700; white-space:nowrap;">
+          <span id="limite-num">–</span><span id="limite-proj-num" style="color:var(--atencao);"></span><span style="opacity:.5; font-size:1rem;"> / <span id="limite-max">120</span></span>
+        </div>
+      </div>
+      <div id="limite-track" style="position:relative; height:22px; margin:.7rem 0 0; padding:3px 0; cursor:ew-resize; touch-action:none; user-select:none;" title="Arraste (ou clique) para escolher quantos currículos reprocessar hoje">
+        <div style="position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); height:16px; border-radius:999px; background:var(--borda); overflow:hidden; pointer-events:none;">
+          <div id="limite-bar" style="position:absolute; left:0; top:0; height:100%; width:0%; background:var(--destaque); transition:width .3s ease; pointer-events:none;"></div>
+          <div id="limite-proj" style="position:absolute; top:0; left:0; height:100%; width:0%; background:repeating-linear-gradient(45deg,var(--atencao),var(--atencao) 6px,color-mix(in srgb, var(--atencao) 55%, var(--card)) 6px,color-mix(in srgb, var(--atencao) 55%, var(--card)) 12px); pointer-events:none;"></div>
+        </div>
+        <div id="limite-handle" style="position:absolute; top:50%; left:0%; width:18px; height:18px; margin-left:-9px; border-radius:50%; background:#fff; border:3px solid var(--atencao); box-shadow:0 1px 5px rgba(0,0,0,.28); transform:translateY(-50%); display:none; pointer-events:none;"></div>
+      </div>
+      <div class="small" id="limite-sub" style="margin-top:.4rem; color:var(--muted);"></div>
+      <div id="reproc-ctrls" style="display:none; align-items:center; gap:.5rem; flex-wrap:wrap; margin-top:.7rem;">
+        <button class="btn btn-primary btn-sm" id="btnReproc" onclick="reprocessarSelecionados()" disabled title="Roda a IA de novo nos N currículos mais recentes (preenche idade, escolaridade e setor)"><svg class="icon"><use href="#i-refresh"/></svg><span id="btnReprocLabel">Reprocessar</span></button>
+        <button class="btn btn-ghost btn-sm" id="btnReprocMax" onclick="selecionarMaxReproc()" type="button">Máx de hoje</button>
+        <button class="btn btn-ghost btn-sm" id="btnReprocClear" onclick="setSelReproc(0)" type="button">Limpar</button>
+        <span class="small" id="reproc-hint" style="color:var(--muted);"></span>
+      </div>
+    </div></div>
+    <div class="card" id="cardTaxa" style="margin-top:1rem;"><div class="card-body">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+        <div>
+          <div class="card-title" style="margin:0;">Taxa de análise da IA</div>
+          <div class="card-desc" style="margin:.2rem 0 0;">Sucesso × excluídos na leitura dos currículos (fila não entra na conta). Currículo que a IA não consegue ler é apagado automaticamente.</div>
+        </div>
+        <div style="text-align:right; white-space:nowrap;">
+          <div style="font-family:var(--fonte); font-size:1.9rem; font-weight:800; color:var(--ok); line-height:1;"><span id="taxa-ok-pct">–</span></div>
+          <div class="small" style="color:var(--muted);">de sucesso</div>
+        </div>
+      </div>
+      <div style="height:14px; border-radius:999px; overflow:hidden; background:var(--borda); display:flex; margin-top:.7rem;">
+        <div id="taxa-bar-ok" style="height:100%; width:0%; background:var(--ok); transition:width .4s ease;"></div>
+        <div id="taxa-bar-fail" style="height:100%; width:0%; background:var(--critico); transition:width .4s ease;"></div>
+      </div>
+      <div class="small" style="margin-top:.5rem; display:flex; gap:1.4rem; flex-wrap:wrap;">
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--ok);vertical-align:middle;"></span> Sucesso: <b id="taxa-ok">–</b></span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--critico);vertical-align:middle;"></span> Excluídos: <b id="taxa-fail">–</b></span>
+        <span style="color:var(--muted);"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--muted);vertical-align:middle;"></span> Na fila: <b id="taxa-fila">–</b></span>
+      </div>
+      <div class="small" id="taxa-descarte-nota" style="margin-top:.5rem; color:var(--muted);"></div>
+    </div></div>
+    <div class="grid2">
+      <div class="card"><div class="card-body">
+        <div class="card-title">Escolaridade</div>
+        <div class="card-desc">Maior nível de formação — quanto mais escuro, maior o nível.</div>
+        <div class="donut-flex" id="chartEsc"><div class="vazio-state">Carregando…</div></div>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <div class="card-title">Currículos por setor</div>
+        <div class="card-desc">Área sugerida pela IA — 5 maiores; o resto agrupa em “Outros”.</div>
+        <div class="donut-flex" id="chartSetor"><div class="vazio-state">Carregando…</div></div>
+      </div></div>
+    </div>
+    <div class="card" style="margin-top:1.2rem;"><div class="card-body">
+      <div class="card-title">Últimos currículos</div>
+      <div class="card-desc" style="margin-bottom:.5rem;">Recebidos mais recentes no banco.</div>
+      <div style="overflow-x:auto;">
+        <table class="csh-table">
+          <thead><tr><th>Candidato</th><th>Cargo</th><th>Origem</th><th>Data</th><th>Status</th></tr></thead>
+          <tbody id="cshUltimos"><tr><td colspan="5" class="vazio-state">Carregando…</td></tr></tbody>
+        </table>
+      </div>
+    </div></div>
+
+    <!-- Gerenciador de perfis: mesma área, mesmos filtros do dashboard -->
+    <div class="card" style="margin-top:1.2rem;"><div class="card-body">
+      <div class="card-title">Perfis de candidatos</div>
+      <div class="card-desc" style="margin-bottom:.75rem;">Clique num perfil para ver tudo. Para adicionar: arraste PDF, Word ou foto (até 10&nbsp;MB, vários de uma vez).</div>
+      <div class="dropzone" id="drop">Arraste currículos aqui ou <b>clique para selecionar</b>.</div>
+      <input type="file" id="file" multiple accept="application/pdf,image/*,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none">
+      <div id="uploadMsg" class="small" style="margin-top:.5rem;"></div>
+      <div class="divider"></div>
+      <div class="busca-row">
+        <input id="q" placeholder="Buscar por nome, habilidade, cargo, cidade... (ex: solda, logística)">
+        <button class="btn btn-primary" onclick="carregarCandidatos()">Buscar</button>
+      </div>
+      <div id="cand-info" class="small" style="margin-bottom:.6rem;"></div>
+      <div id="listaCand"><div class="vazio-state">Carregando...</div></div>
+    </div></div>
+
+    <div id="dashNota" class="small hide" style="margin-top:.8rem;"></div>
+  </div>
+
+  <!-- ===== VAGAS ===== -->
+  <div class="page hide" id="pg-vagas">
+    <div class="grid2">
+      <div class="card"><div class="card-body">
+        <div class="card-title">Nova vaga</div>
+        <form id="formVaga">
+          <label>Título *</label><input id="v_titulo" placeholder="Ex: Soldador industrial" required>
+          <div class="grid2">
+            <div><label>Setor</label><select id="v_setor"><option value="">— selecione —</option></select></div>
+            <div><label>Senioridade</label><input id="v_senioridade" placeholder="Pleno"></div>
+          </div>
+          <label>Local</label><input id="v_local" placeholder="Unidade — cidade">
+          <label>Requisitos e descrição *</label>
+          <textarea id="v_descricao" placeholder="Descreva a vaga, requisitos, responsabilidades..." required></textarea>
+          <label>Habilidades desejadas (vírgula)</label><input id="v_habilidades" placeholder="solda MIG, NR-12">
+          <button type="submit" class="btn btn-destaque">Criar vaga</button>
+        </form>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <div class="card-title">Vagas</div>
+        <div id="listaVagas"><div class="vazio-state">Carregando...</div></div>
+      </div></div>
+    </div>
+
+    <div class="card hide" id="painelTriagem"><div class="card-body">
+      <div class="card-title" id="tituloTriagem"></div>
+      <div style="display:flex; gap:.6rem; flex-wrap:wrap; margin:.75rem 0;">
+        <button class="btn btn-primary" id="btnTriar" onclick="triar()">Triar candidatos com IA</button>
+        <button class="btn btn-ghost" onclick="verRanking()">Atualizar ranking</button>
+        <span id="msgTriagem" class="small" style="align-self:center;"></span>
+      </div>
+      <div class="small" id="iaStatusRow" style="margin:.1rem 0 .6rem; display:flex; align-items:center; gap:.5rem; flex-wrap:wrap;">
+        <span id="iaStatusBadge"><span class="st-badge">IA: clique em “Verificar” para checar o saldo de hoje</span></span>
+        <button class="btn btn-ghost btn-sm" onclick="checarIA()" title="Checa quantas contas de IA têm saldo diário para triar"><svg class="icon"><use href="#i-refresh"/></svg>Verificar IA</button>
+      </div>
+      <style>@keyframes triSpin{to{transform:rotate(360deg)}}.tri-spinner{display:inline-block;width:15px;height:15px;border:2px solid var(--borda);border-top-color:var(--destaque);border-radius:50%;animation:triSpin .8s linear infinite;vertical-align:middle;}</style>
+      <div id="triagemProg" class="hide" style="margin:.2rem 0 .9rem;">
+        <div style="display:flex; align-items:center; gap:.5rem; margin-bottom:.4rem;">
+          <span class="tri-spinner" aria-hidden="true"></span>
+          <span class="small"><b id="triagemProgTxt">Avaliando…</b></span>
+        </div>
+        <div style="height:10px; border-radius:999px; background:var(--borda); overflow:hidden;">
+          <div id="triagemProgBar" style="height:100%; width:0%; border-radius:999px; background:var(--destaque); transition:width .4s ease;"></div>
+        </div>
+      </div>
+      <div id="ranking"></div>
+    </div></div>
+  </div>
+
+  <!-- ===== CONFIG (TI) ===== -->
+  <div class="page hide" id="pg-config">
+    <!-- APARÊNCIA: visível para TODOS (RH e TI) -->
+    <div class="card"><div class="card-body">
+      <div class="card-title">Aparência</div>
+      <div class="card-desc" style="margin-bottom:.7rem;">Ajuste o visual do sistema ao seu gosto. As opções ficam salvas neste navegador.</div>
+      <div class="grid2">
+        <div>
+          <label>Fonte</label>
+          <select id="cfgFonte">
+            <option value="system-ui, -apple-system, 'Segoe UI', sans-serif">Padrão (fonte do sistema)</option>
+            <option value="'Segoe UI', system-ui, sans-serif">Segoe (Windows)</option>
+            <option value="Arial, Helvetica, sans-serif">Arial (compatível)</option>
+          </select>
+        </div>
+        <div>
+          <label>Tamanho da fonte</label>
+          <select id="cfgTam">
+            <option value="0.92">Pequeno</option>
+            <option value="1" selected>Médio (padrão)</option>
+            <option value="1.08">Grande</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2" style="margin-top:.7rem;">
+        <div>
+          <label>Densidade (espaçamento)</label>
+          <select id="cfgDens">
+            <option value="1.25rem" selected>Conforto (padrão)</option>
+            <option value="0.85rem">Compacta — cabe mais na tela</option>
+            <option value="1.6rem">Espaçosa</option>
+          </select>
+        </div>
+        <div>
+          <label>Tema</label>
+          <select id="cfgTema">
+            <option value="light">Claro (padrão)</option>
+            <option value="dark">Escuro</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; gap:.6rem; margin-top:.9rem; align-items:center; flex-wrap:wrap;">
+        <button class="btn btn-destaque" onclick="salvarPersonalizacao()">Aplicar</button>
+        <button class="btn btn-ghost" onclick="restaurarPersonalizacao()">Restaurar padrão</button>
+        <span id="msgApar" class="small"></span>
+      </div>
+    </div></div>
+
+    <!-- SISTEMA: só TI -->
+    <div id="cfgSistema" class="hide">
+    <div class="aviso">Exclusivo do TI. As alterações vão para o arquivo <code>.env</code>. Chave/modelo e e-mail valem na hora — o canal religa sozinho, sem reiniciar.</div>
+    <div class="card"><div class="card-body">
+      <div class="card-title">Inteligência (Groq)</div>
+      <div id="statusGroq" class="small" style="margin:.4rem 0;"></div>
+      <label>GROQ_API_KEY <span class="small">(aceita VÁRIAS separadas por vírgula — o sistema reveza entre elas e multiplica os limites)</span></label>
+      <input id="GROQ_API_KEY" placeholder="gsk_aaa..., gsk_bbb..., gsk_ccc...">
+      <div class="grid2">
+        <div><label>Modelo</label>
+          <!-- Só entram aqui modelos conferidos em /v1/models do provedor que aceitam
+               response_format json_object. -->
+          <select id="MODELO_IA">
+            <option value="openai/gpt-oss-120b">gpt-oss-120b (padrão — texto, 131k)</option>
+            <option value="openai/gpt-oss-20b">gpt-oss-20b (mais rápido, um pouco menos preciso)</option>
+          </select>
+        </div>
+        <div><label>Endpoint</label><input id="GROQ_BASE_URL"></div>
+      </div>
+      <button class="btn btn-ghost" style="margin-top:.6rem;" onclick="testarGroq()">Testar conexão Groq</button>
+      <span id="msgGroq" class="small" style="margin-left:.5rem;"></span>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <div class="card-title">Prompt da IA — critérios de triagem</div>
+      <div class="card-desc" style="margin-bottom:.6rem;">Transparência total: o prompt base é fixo do sistema; os critérios abaixo são somados a ele em toda triagem — os gerais sempre, os de setor quando a vaga é daquele setor. Valem na próxima triagem, sem reiniciar.</div>
+      <label>Prompt base (fixo)</label>
+      <pre id="iaBase" class="small" style="white-space:pre-wrap; background:var(--card-2); border:1px solid var(--borda); border-radius:8px; padding:10px 14px; margin:0 0 .4rem;"></pre>
+      <label>Critérios gerais <span class="small">(valem para TODAS as vagas)</span></label>
+      <textarea id="ia-geral" style="min-height:70px;" placeholder="Ex.: Valorize experiência em indústria/manufatura; desconte pretensão salarial acima do teto da vaga."></textarea>
+      <div id="iaSetores"></div>
+      <div style="display:flex; gap:.6rem; align-items:center; margin-top:.8rem;">
+        <button class="btn btn-destaque" onclick="salvarPromptsIA()">Salvar prompts da IA</button>
+        <span id="msgIA" class="small"></span>
+      </div>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <div class="card-title">Canal E-mail (IMAP) <span id="badgeEmail"></span></div>
+      <div class="small" style="margin-bottom:.5rem;">
+        <b>Gmail</b>: servidor <code>imap.gmail.com</code> + <b>senha de app</b> (myaccount.google.com/apppasswords — exige verificação em 2 etapas).
+        <b>Outlook/365</b>: <code>outlook.office365.com</code> + senha de app da conta.
+        Salvou? O canal religa sozinho — sem reiniciar o servidor.
+      </div>
+      <div class="grid2">
+        <div><label>Servidor (EMAIL_HOST)</label><input id="EMAIL_HOST" placeholder="outlook.office365.com"></div>
+        <div><label>Porta</label><input id="EMAIL_PORT" placeholder="993"></div>
+      </div>
+      <div class="grid2">
+        <div><label>Usuário</label><input id="EMAIL_USER" placeholder="rh@exemplo.com"></div>
+        <div><label>Senha (ou senha de app)</label><input id="EMAIL_PASS" type="password"></div>
+      </div>
+      <label>Intervalo de checagem (ms)</label><input id="EMAIL_INTERVALO_MS" placeholder="120000">
+      <label>Filtro de palavras-chave <span class="small">(assunto ou corpo precisam conter alguma; vírgula separa; vazio = pega qualquer e-mail com anexo)</span></label>
+      <input id="EMAIL_FILTRO" placeholder="currículo, curriculo, cv, vaga, candidatura">
+      <div class="small" style="margin-top:.3rem;">O bot só marca como lido o e-mail que virou currículo — o resto fica intacto para o RH.</div>
+      <div style="display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin-top:.6rem;">
+        <select id="varredura-dias" style="width:auto;">
+          <option value="7">últimos 7 dias</option>
+          <option value="30" selected>últimos 30 dias</option>
+          <option value="90">últimos 90 dias</option>
+        </select>
+        <button class="btn btn-ghost" onclick="varrerEmail()" title="Revisa TODOS os e-mails do período (lidos e não lidos) procurando currículos que passaram batido"><svg class="icon"><use href="#i-search"/></svg>Revisar caixa e procurar currículos</button>
+      </div>
+      <div id="emailSaude" class="wpp-status" style="margin-top:.6rem;"></div>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <div class="card-title">Canal WhatsApp <span id="badgeWpp"></span></div>
+      <div class="small" style="margin-bottom:.4rem;">Conecta por QR Code, igual ao WhatsApp Web. O bot lê os currículos enviados no grupo.</div>
+
+      <div id="wppStatus" class="wpp-status"></div>
+
+      <div id="qrArea" class="small" style="margin:.5rem 0;"></div>
+      <!-- Um botão só: o texto e a ação mudam conforme o estado (ver renderWppStatus).
+           "Desconectar" e "Desvincular" eram distinção interna do Baileys, não decisão de
+           quem usa — o raro foi para "Mais opções". -->
+      <div style="display:flex; gap:.6rem; align-items:center; flex-wrap:wrap; margin:.6rem 0 .2rem;">
+        <button class="btn btn-primary" id="btnWppAcao" onclick="acaoWhatsApp()">Conectar</button>
+        <span class="small" id="wppAcaoDica" style="color:var(--muted);"></span>
+      </div>
+      <div id="wppAvancado" class="hide">
+        <a href="#" class="small" style="color:var(--muted);" onclick="document.getElementById('wppMais').classList.toggle('hide');return false;">Mais opções</a>
+        <div id="wppMais" class="hide" style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.5rem;">
+          <button class="btn btn-ghost btn-sm" onclick="varrerWhatsApp()" title="Pede ao WhatsApp o histórico recente do grupo e procura currículos que passaram batido (melhor esforço)">Revisar histórico do grupo</button>
+          <button class="btn btn-ghost btn-sm" style="color:var(--critico);" onclick="desvincularWhatsApp()" title="Apaga a sessão salva para parear OUTRO número">Trocar número</button>
+        </div>
+      </div>
+
+      <label style="margin-top:.9rem;">Grupo monitorado</label>
+      <input id="WHATSAPP_GRUPO_NOME" placeholder="Currículos">
+      <label>Reconectar sozinho quando o servidor iniciar</label>
+      <select id="WHATSAPP_AUTOINICIAR">
+        <option value="true">Sim</option>
+        <option value="false">Não — só pelo botão acima</option>
+      </select>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <div class="card-title">Sinônimos da busca</div>
+      <div class="card-desc" style="margin-bottom:.6rem;">A busca global casa termos parecidos — um grupo por linha, no formato <code>termo: sinônimo, outro</code>. Ex.: <code>solda: soldador, soldagem</code>. Vale na próxima busca, sem reiniciar.</div>
+      <textarea id="cfgSinonimos" style="min-height:120px;" placeholder="solda: soldador, soldagem, soldar&#10;empilhadeira: operador de empilhadeira"></textarea>
+      <div style="display:flex; gap:.6rem; align-items:center; margin-top:.8rem;">
+        <button class="btn btn-destaque" onclick="salvarSinonimos()">Salvar sinônimos</button>
+        <span id="msgSinonimos" class="small"></span>
+      </div>
+    </div></div>
+
+    <div class="card" id="cfgSalvarCard"><div class="card-body">
+      <button class="btn btn-destaque" onclick="salvarConfig()">Salvar configuração</button>
+      <span id="msgSalvar" class="small" style="margin-left:.6rem;"></span>
+    </div></div>
+    </div><!-- /cfgSistema -->
+  </div>
+
+        </div><!-- /wrap -->
+      </div><!-- /csh-col -->
+
+      <aside class="csh-right">
+        <div class="widget">
+          <button class="add" onclick="irNovaVaga()">+ Nova vaga</button>
+          <h3>Vagas em andamento <span class="n" id="cshVagasN"></span></h3>
+          <div id="cshVagas"><div class="vazio-state">Carregando…</div></div>
+        </div>
+        <div class="widget">
+          <h3>Atividades recentes</h3>
+          <div id="cshAtiv"><div class="vazio-state">—</div></div>
+        </div>
+      </aside>
+
+    </div><!-- /csh-main -->
+  </div><!-- /csh-body -->
+</div><!-- /csh-app -->
+
+<!-- ===== PERFIL (modal do gerenciador) — fora do .csh-app: é position:fixed ===== -->
+<div class="modal-overlay" id="perfilOverlay" onclick="if (event.target === this) fecharPerfil()">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-titulo" id="perfilNome">—</div>
+        <div class="small" id="perfilSub"></div>
+      </div>
+      <button class="modal-close" onclick="fecharPerfil()" title="Fechar">×</button>
+    </div>
+    <div class="modal-body" id="perfilBody"><div class="vazio-state">Carregando…</div></div>
+  </div>
+</div>
+
+<script>
+  let ehTI = false;
+  let filtroEspecial = null; // deep-link dos sininhos: 'problemas' | 'email' | null
+  const esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  function setTab(t) {
+    ['dash','vagas','config'].forEach(p =>
+      document.getElementById('pg-'+p).classList.toggle('hide', p !== t));
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+    document.querySelectorAll('.csh-nav a[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+    if (t === 'dash') atualizarArea();
+    if (t === 'vagas') carregarVagas();
+    if (t === 'config') carregarConfig(); else pararPollStatus();
+  }
+
+  // Área unificada: os mesmos filtros comandam os gráficos e a lista de perfis.
+  function atualizarArea() { carregarDashboard(); carregarCandidatos(); }
+
+  async function init() {
+    const me = await fetch('/auth/me').then(r => r.json()).catch(() => ({erro:1}));
+    if (me.erro) { location.href = '/login'; return; }
+    document.getElementById('nome').textContent = me.nome;
+    document.getElementById('cshRole').textContent = (me.setor || '').toUpperCase() + (me.setor === 'TI' ? ' · Admin' : '');
+    document.getElementById('avatar').textContent = (me.nome||'?')[0].toUpperCase();
+    ehTI = me.setor === 'TI';
+    if (ehTI) { document.getElementById('cfgSistema').classList.remove('hide'); }
+    else { const sc = document.getElementById('cfgSalvarCard'); if (sc) sc.classList.add('hide'); }
+    // "Taxa de análise da IA" é indicador de operação (quanto a IA acerta/descarta) —
+    // interessa à TI, não ao RH. Removido do DOM, não só escondido; o /dashboard também
+    // para de mandar o `descartados` que alimenta o card.
+    if (!ehTI) { const ct = document.getElementById('cardTaxa'); if (ct) ct.remove(); }
+    carregarConfig();
+    aplicarPersonalizacao();
+    vincularBuscaGlobal();
+    atualizarArea();
+    carregarUltimos();
+    carregarVagasWidget();
+    carregarAtiv();
+    atualizarBadges();
+  }
+
+  // Busca global da topbar -> alimenta o filtro da lista de perfis
+  // ---- BUSCA GLOBAL (painel da topbar) ----
+  // O painel é a única fonte de verdade da navegação: `itens` é a lista achatada
+  // na MESMA ordem visual do DOM, e `sel` é o índice do cursor de teclado.
+  const BUSCA = { itens: [], sel: -1, req: 0, ultimoQ: '' };
+
+  function vincularBuscaGlobal() {
+    const s = document.getElementById('cshSearch');
+    const pop = document.getElementById('buscaPop');
+    if (!s || !pop) return;
+    let to;
+
+    s.addEventListener('input', () => {
+      clearTimeout(to);
+      const q = s.value.trim();
+      if (q.length < 2) { fecharBusca(); return; }
+      to = setTimeout(() => buscarGlobal(q), 220);
+    });
+
+    s.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { fecharBusca(); s.blur(); return; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); moverSelecao(1); return; }
+      if (e.key === 'ArrowUp')   { e.preventDefault(); moverSelecao(-1); return; }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (BUSCA.sel >= 0 && BUSCA.itens[BUSCA.sel]) abrirResultado(BUSCA.itens[BUSCA.sel]);
+        else verTodosNaLista(s.value.trim());   // Enter sem seleção = "ver todos na lista"
+      }
+    });
+
+    s.addEventListener('focus', () => { if (s.value.trim().length >= 2 && BUSCA.itens.length) abrirBusca(); });
+
+    // clicar fora fecha; clicar dentro do painel não
+    addEventListener('mousedown', e => {
+      if (!pop.contains(e.target) && e.target !== s) fecharBusca();
+    });
+
+    addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); s.focus(); s.select(); }
+    });
+  }
+
+  function abrirBusca() {
+    document.getElementById('buscaPop').classList.add('aberto');
+    document.getElementById('cshSearch').setAttribute('aria-expanded', 'true');
+  }
+  function fecharBusca() {
+    document.getElementById('buscaPop').classList.remove('aberto');
+    document.getElementById('cshSearch').setAttribute('aria-expanded', 'false');
+    BUSCA.sel = -1;
+  }
+
+  async function buscarGlobal(q) {
+    const req = ++BUSCA.req;            // descarta resposta de request antigo (out-of-order)
+    const t0 = performance.now();
+    let r;
+    try {
+      r = await fetch('/recrutamento/busca?q=' + encodeURIComponent(q) + '&limite=6').then(x => x.json());
+    } catch (e) { return; }
+    if (req !== BUSCA.req) return;      // chegou atrasada: já tem busca mais nova
+    BUSCA.ultimoQ = q;
+    renderBusca(r || {}, q, Math.round(performance.now() - t0));
+  }
+
+  function renderBusca(r, q, ms) {
+    const cands = r.candidatos || [], vagas = r.vagas || [], habs = r.habilidades || [];
+    const corpo = document.getElementById('buscaCorpo');
+    BUSCA.itens = []; BUSCA.sel = -1;
+
+    if (!cands.length && !vagas.length && !habs.length) {
+      corpo.innerHTML = `<div class="busca-vazio">
+        Nada encontrado para <b>${esc(q)}</b>.<br>
+        Tente um termo mais curto — a busca ignora acento e maiúscula.
+      </div>`;
+      document.getElementById('buscaTempo').textContent = '';
+      abrirBusca();
+      return;
+    }
+
+    let html = '';
+
+    if (cands.length) {
+      html += `<div class="busca-grupo"><h4>Candidatos <span class="qt">${r.total_candidatos ?? cands.length}</span></h4>`;
+      cands.forEach(c => {
+        const i = BUSCA.itens.push({ tipo: 'candidato', id: c._id }) - 1;
+        const sub = [c.cargo_pretendido, c.cidade, c.anos_experiencia ? c.anos_experiencia + ' anos exp.' : '', c.setor]
+          .filter(Boolean).join(' · ');
+        html += `<div class="busca-item" data-i="${i}" role="option" onclick="abrirResultado(BUSCA.itens[${i}])">
+          <div class="ava"><svg class="icon"><use href="#i-user"/></svg></div>
+          <div class="txt">
+            <div class="t">${realce(c.nome, q)}</div>
+            <div class="s">${realce(sub, q)}</div>
+          </div>
+          <div class="dir">${c.score ? `<span class="busca-score">${c.score}%</span>` : ''}
+            <span class="st-badge">${esc(c.status || '')}</span></div>
+        </div>`;
+      });
+      html += '</div>';
+    }
+
+    if (vagas.length) {
+      html += `<div class="busca-grupo"><h4>Vagas <span class="qt">${vagas.length}</span></h4>`;
+      vagas.forEach(v => {
+        const i = BUSCA.itens.push({ tipo: 'vaga', id: v._id }) - 1;
+        const sub = [v.senioridade, v.setor, v.triados != null ? v.triados + ' triados' : ''].filter(Boolean).join(' · ');
+        html += `<div class="busca-item" data-i="${i}" role="option" onclick="abrirResultado(BUSCA.itens[${i}])">
+          <div class="ava"><svg class="icon"><use href="#i-briefcase"/></svg></div>
+          <div class="txt">
+            <div class="t">${realce(v.titulo, q)}</div>
+            <div class="s">${realce(sub, q)}</div>
+          </div>
+          <div class="dir"><span class="st-badge st-${esc(v.status || '')}">${esc(v.status || '')}</span></div>
+        </div>`;
+      });
+      html += '</div>';
+    }
+
+    if (habs.length) {
+      html += `<div class="busca-grupo"><h4>Habilidades</h4><div class="busca-chips">`;
+      habs.forEach(h => {
+        const i = BUSCA.itens.push({ tipo: 'habilidade', nome: h.nome }) - 1;
+        html += `<span class="busca-chip" data-i="${i}" role="option" onclick="abrirResultado(BUSCA.itens[${i}])"
+                 >${realce(h.nome, q)}<span class="n">${h.contagem}</span></span>`;
+      });
+      html += '</div></div>';
+    }
+
+    corpo.innerHTML = html;
+    document.getElementById('buscaTempo').textContent = ms != null ? ms + ' ms' : '';
+    abrirBusca();
+  }
+
+  // Realce dos termos ignorando acento: casa sobre o texto normalizado e recorta
+  // o ORIGINAL pelos mesmos índices, para não perder a acentuação na exibição.
+  function semAcento(s) { return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function realce(texto, q) {
+    texto = texto || '';
+    const alvo = semAcento(texto);
+    const termos = semAcento(q).split(/[\s,]+/).filter(t => t.length >= 2);
+    if (!termos.length) return esc(texto);
+    const faixas = [];
+    termos.forEach(t => {
+      let de = 0, p;
+      while ((p = alvo.indexOf(t, de)) !== -1) { faixas.push([p, p + t.length]); de = p + t.length; }
+    });
+    if (!faixas.length) return esc(texto);
+    faixas.sort((a, b) => a[0] - b[0]);
+    const juntas = [faixas[0]];
+    for (let k = 1; k < faixas.length; k++) {
+      const u = juntas[juntas.length - 1];
+      if (faixas[k][0] <= u[1]) u[1] = Math.max(u[1], faixas[k][1]);
+      else juntas.push(faixas[k]);
+    }
+    let out = '', pos = 0;
+    juntas.forEach(([a, b]) => { out += esc(texto.slice(pos, a)) + '<mark>' + esc(texto.slice(a, b)) + '</mark>'; pos = b; });
+    return out + esc(texto.slice(pos));
+  }
+
+  function moverSelecao(d) {
+    if (!BUSCA.itens.length) return;
+    abrirBusca();
+    BUSCA.sel = (BUSCA.sel + d + BUSCA.itens.length) % BUSCA.itens.length;   // circula nas pontas
+    const nos = document.querySelectorAll('#buscaCorpo [data-i]');
+    nos.forEach(n => n.classList.remove('sel'));
+    const alvo = document.querySelector(`#buscaCorpo [data-i="${BUSCA.sel}"]`);
+    if (alvo) { alvo.classList.add('sel'); alvo.scrollIntoView({ block: 'nearest' }); }
+  }
+
+  function abrirResultado(it) {
+    if (!it) return;
+    fecharBusca();
+    if (it.tipo === 'candidato') { abrirPerfil(it.id); return; }
+    // verRanking() não recebe id — opera sobre a global vagaSel. Mesmo caminho
+    // do botão "Triar / ver" da lista de vagas: selecionar primeiro, ranquear depois.
+    if (it.tipo === 'vaga') {
+      setTab('vagas');
+      setTimeout(() => { selecionarVaga(it.id); setTimeout(verRanking, 200); }, 120);
+      return;
+    }
+    if (it.tipo === 'habilidade') { verTodosNaLista(it.nome); return; }
+  }
+
+  // Joga o termo no filtro da lista de perfis (comportamento antigo da barra).
+  function verTodosNaLista(termo) {
+    const q = document.getElementById('q');
+    if (q) q.value = termo || '';
+    const s = document.getElementById('cshSearch');
+    if (s) s.value = termo || '';
+    fecharBusca();
+    if (document.getElementById('pg-dash').classList.contains('hide')) setTab('dash');
+    carregarCandidatos();
+    document.getElementById('listaCand')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ---- Deep-link dos sininhos de notificação (topbar) ----
+  function irParaCandidatos() {
+    if (document.getElementById('pg-dash').classList.contains('hide')) setTab('dash');
+    carregarCandidatos();
+    document.getElementById('listaCand')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function verFalhasPendentes() { filtroEspecial = 'problemas'; irParaCandidatos(); }
+  function verPorEmail() { filtroEspecial = 'email'; irParaCandidatos(); }
+  function limparFiltroEspecial() { filtroEspecial = null; carregarCandidatos(); }
+
+  function irNovaVaga() { setTab('vagas'); const t = document.getElementById('v_titulo'); if (t) setTimeout(() => t.focus(), 60); }
+
+  async function carregarUltimos() {
+    const tb = document.getElementById('cshUltimos');
+    if (!tb) return;
+    try {
+      const lista = await fetch('/recrutamento/candidatos?limit=8').then(r => r.json());
+      if (!Array.isArray(lista) || !lista.length) { tb.innerHTML = '<tr><td colspan="5" class="vazio-state">Nenhum currículo ainda.</td></tr>'; return; }
+      tb.innerHTML = lista.slice(0, 8).map(c => {
+        const st = (c.status || 'Novo');
+        const cls = /aprov|contrat/i.test(st) ? 'ok' : /reprov|inativ/i.test(st) ? 'bad' : /entrev|triagem/i.test(st) ? 'info' : 'warn';
+        const d = c.recebido_em ? new Date(c.recebido_em).toLocaleDateString('pt-BR') : '—';
+        return `<tr onclick="abrirPerfil('${c._id}')">
+          <td class="nm">${esc(c.nome || '—')}</td>
+          <td>${esc(c.cargo_pretendido || c.setor || '—')}</td>
+          <td>${esc(c.origem || '—')}</td>
+          <td>${d}</td>
+          <td><span class="csh-pill ${cls}">${esc(st)}</span></td></tr>`;
+      }).join('');
+    } catch (e) { tb.innerHTML = '<tr><td colspan="5" class="vazio-state">Erro ao carregar.</td></tr>'; }
+  }
+
+  async function carregarVagasWidget() {
+    const box = document.getElementById('cshVagas');
+    const n = document.getElementById('cshVagasN');
+    if (!box) return;
+    try {
+      const vagas = await fetch('/recrutamento/vagas').then(r => r.json());
+      if (!Array.isArray(vagas) || !vagas.length) { box.innerHTML = '<div class="vazio-state">Nenhuma vaga aberta.</div>'; return; }
+      if (n) n.textContent = '· ' + vagas.length + (vagas.length === 1 ? ' vaga' : ' vagas');
+      box.innerHTML = vagas.slice(0, 6).map(v => {
+        const qtd = v.avaliados || 0; // contagem que GET /recrutamento/vagas anexa a cada vaga
+        return `<div class="vag-row"><div><div class="t">${esc(v.titulo || '—')}</div><div class="c">${qtd} em triagem</div></div><div class="s">${esc(v.status || 'Aberta')}</div></div>`;
+      }).join('');
+    } catch (e) { box.innerHTML = '<div class="vazio-state">Erro ao carregar.</div>'; }
+  }
+
+  async function carregarAtiv() {
+    const box = document.getElementById('cshAtiv');
+    if (!box) return;
+    try {
+      const lista = await fetch('/recrutamento/candidatos?limit=5').then(r => r.json());
+      if (!Array.isArray(lista) || !lista.length) { box.innerHTML = '<div class="vazio-state">—</div>'; return; }
+      box.innerHTML = lista.slice(0, 5).map(c => {
+        const qd = (c.recebido_em ? new Date(c.recebido_em) : new Date()).getTime();
+        const mins = Math.max(0, Math.round((Date.now() - qd) / 60000));
+        const quando = mins < 60 ? `há ${mins} min` : mins < 1440 ? `há ${Math.round(mins/60)} h` : `há ${Math.round(mins/1440)} d`;
+        const erro = c.erro ? ' <span style="color:var(--critico)">(falha)</span>' : '';
+        return `<div class="act-row"><span class="dot"></span><div><b>${esc(c.nome || '—')}</b> — currículo recebido${erro}<div class="when">${quando}</div></div></div>`;
+      }).join('');
+    } catch (e) { box.innerHTML = '<div class="vazio-state">—</div>'; }
+  }
+
+  // Badges de notificação (topbar): sino = falhas+pendentes; envelope = novos por e-mail
+  async function atualizarBadges() {
+    try {
+      const d = await fetch('/recrutamento/dashboard').then(r => r.json());
+      const sino = (d.falhas || 0) + (d.pendentes || 0);
+      const b = document.getElementById('cshBellN');
+      if (b) { b.textContent = sino; b.style.display = sino ? 'flex' : 'none'; }
+      const lista = await fetch('/recrutamento/candidatos?limit=200').then(r => r.json());
+      const mail = Array.isArray(lista) ? lista.filter(c => (c.origem || '').toLowerCase() === 'email').length : 0;
+      const m = document.getElementById('cshMailN');
+      if (m) { m.textContent = mail; m.style.display = mail ? 'flex' : 'none'; }
+    } catch (e) {}
+  }
+
+  // ---- PERSONALIZAÇÃO (aba Aparência) ----
+  const CFG_KEY = 'central-rh-apar';
+  function lerCfg() {
+    try { return JSON.parse(localStorage.getItem(CFG_KEY)) || {}; } catch (e) { return {}; }
+  }
+  const CFG_PADRAO = { fonte: "system-ui, -apple-system, 'Segoe UI', sans-serif", tam: '1', dens: '1.25rem', tema: 'light' };
+  function cfgAtual() {
+    const s = lerCfg();
+    return {
+      fonte: s.fonte || CFG_PADRAO.fonte,
+      tam:   s.tam   || CFG_PADRAO.tam,
+      dens:  s.dens  || CFG_PADRAO.dens,
+      tema:  temaAtual()
+    };
+  }
+  function aplicarPersonalizacao(c) {
+    c = c || cfgAtual();
+    const root = document.documentElement;
+    root.style.setProperty('--fonte', c.fonte);
+    root.style.setProperty('--zoom', c.tam);
+    root.style.setProperty('--dens', c.dens);
+    const f = document.getElementById('cfgFonte'), t = document.getElementById('cfgTam'),
+          d = document.getElementById('cfgDens'), tm = document.getElementById('cfgTema');
+    if (f) f.value = c.fonte;
+    if (t) t.value = c.tam;
+    if (d) d.value = c.dens;
+    if (tm) tm.value = c.tema || temaAtual();
+    sincronizarBotaoTema();
+  }
+  function salvarPersonalizacao() {
+    const f = document.getElementById('cfgFonte'), t = document.getElementById('cfgTam'),
+          d = document.getElementById('cfgDens'), tm = document.getElementById('cfgTema');
+    if (!f || !t || !d) return;
+    const c = { fonte: f.value, tam: t.value, dens: d.value };
+    localStorage.setItem(CFG_KEY, JSON.stringify(c));
+    if (tm) definirTema(tm.value);
+    aplicarPersonalizacao({ ...c, tema: tm ? tm.value : temaAtual() });
+    const m = document.getElementById('msgApar');
+    if (m) { m.textContent = 'Aparência salva neste navegador.'; setTimeout(() => m.textContent = '', 2500); }
+  }
+  function restaurarPersonalizacao() {
+    localStorage.removeItem(CFG_KEY);
+    definirTema(CFG_PADRAO.tema);
+    aplicarPersonalizacao({ ...CFG_PADRAO });
+  }
+
+  /* ---- TEMA ---- */
+  function temaAtual() { return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'; }
+  // O ícone do botão reflete o tema atual (sol no escuro → clicar p/ claro; lua no claro).
+  function sincronizarBotaoTema() {
+    const b = document.getElementById('btnTema');
+    if (!b) return;
+    const claro = temaAtual() === 'light';
+    b.innerHTML = `<svg class="icon"><use href="#i-${claro ? 'moon' : 'sun'}"/></svg>`;
+    b.title = claro ? 'Mudar para tema escuro' : 'Mudar para tema claro';
+  }
+  function definirTema(novo) {
+    novo = novo === 'light' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = novo;
+    localStorage.setItem('central-rh-tema', novo);
+    sincronizarBotaoTema();
+    const tm = document.getElementById('cfgTema');
+    if (tm) tm.value = novo;
+    if (window.__dashData) renderDashboard(window.__dashData); // repinta os donuts com as cores do tema
+  }
+  function alternarTema() {
+    definirTema(temaAtual() === 'dark' ? 'light' : 'dark');
+  }
+
+  /* ---- DASHBOARD ---- */
+  // Cores de dado por tema (gráficos):
+  // rampa ordinal (escolaridade) e 6 slots categóricos (setores), nos dois modos.
+  const CORES_TEMA = {
+    dark: {
+      // rampa clara sobre a superfície escura; 6 slots categóricos
+      esc: { 'Fundamental':'#cde2fb', 'Médio':'#9ec5f4', 'Técnico':'#6da7ec', 'Superior':'#3987e5', 'Pós-graduação':'#256abf' },
+      setores: ['#3987e5','#008300','#d55181','#c98500','#199e70','#d95926'],
+      neutro: '#8b93b8', neutro2: '#545e85'
+    },
+    light: {
+      esc: { 'Fundamental':'#86b6ef', 'Médio':'#5598e7', 'Técnico':'#256abf', 'Superior':'#184f95', 'Pós-graduação':'#0d366b' },
+      setores: ['#2a78d6','#008300','#e87ba4','#eda100','#1baf7a','#eb6834'],
+      neutro: '#898781', neutro2: '#c3c2b7'
+    }
+  };
+  const ESC_ORDEM = ['Fundamental','Médio','Técnico','Superior','Pós-graduação'];
+
+  // Geometria do donut: fatias em <path> com stroke na cor da superfície (o gap de 2px entre marcas).
+  function polar(cx, cy, r, ang) { const a = (ang - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+  function fatiaPath(cx, cy, rE, rI, a0, a1) {
+    const larga = (a1 - a0) > 180 ? 1 : 0;
+    const [x0,y0] = polar(cx,cy,rE,a0), [x1,y1] = polar(cx,cy,rE,a1);
+    const [x2,y2] = polar(cx,cy,rI,a1), [x3,y3] = polar(cx,cy,rI,a0);
+    return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${rE} ${rE} 0 ${larga} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} L${x2.toFixed(2)} ${y2.toFixed(2)} A${rI} ${rI} 0 ${larga} 0 ${x3.toFixed(2)} ${y3.toFixed(2)} Z`;
+  }
+
+  function donutHTML(segs, centroNum, centroLbl) {
+    const total = segs.reduce((s, x) => s + x.valor, 0);
+    if (!total) return '<div class="vazio-state">Nenhum currículo analisado ainda.</div>';
+    const vivos = segs.filter(s => s.valor > 0);
+    let marcas;
+    if (vivos.length === 1) {
+      const s = vivos[0];
+      marcas = `<circle cx="110" cy="110" r="80" fill="none" stroke="${s.cor}" stroke-width="42" data-tip="${esc(s.rotulo)} — ${s.valor} currículo(s) · 100%"></circle>`;
+    } else {
+      let ang = 0;
+      marcas = vivos.map(s => {
+        const a0 = ang, a1 = ang + s.valor / total * 360; ang = a1;
+        const pct = Math.round(s.valor / total * 100);
+        return `<path d="${fatiaPath(110,110,101,59,a0,a1)}" fill="${s.cor}" stroke="var(--card)" stroke-width="2" data-tip="${esc(s.rotulo)} — ${s.valor} currículo(s) · ${pct}%"></path>`;
+      }).join('');
+    }
+    const legenda = segs.map(s => {
+      const pct = Math.round(s.valor / total * 100);
+      return `<div class="lg-row" data-tip="${esc(s.rotulo)} — ${s.valor} currículo(s) · ${pct}%">
+        <span class="sw" style="background:${s.cor}"></span>
+        <span class="lg-l">${esc(s.rotulo)}</span><span class="lg-v">${s.valor}</span><span class="lg-p">${pct}%</span>
+      </div>`;
+    }).join('');
+    return `<svg class="donut-svg" viewBox="0 0 220 220" role="img">${marcas}
+      <text x="110" y="105" text-anchor="middle" fill="currentColor" font-size="34" font-weight="700">${centroNum}</text>
+      <text x="110" y="129" text-anchor="middle" fill="currentColor" opacity=".55" font-size="12">${esc(centroLbl)}</text>
+    </svg><div class="legenda">${legenda}</div>`;
+  }
+
+  let opcoesPreenchidas = false;
+  function preencherFiltros(op) {
+    if (!op) return;
+    if (!opcoesPreenchidas) {
+      opcoesPreenchidas = true;
+      // Setores oficiais alimentam o filtro E o select de setor da vaga (fonte única: config.js).
+      (op.setores || []).forEach(s => ['f-setor','v_setor'].forEach(id => document.getElementById(id).insertAdjacentHTML('beforeend', `<option value="${esc(s)}">${esc(s)}</option>`)));
+      (op.escolaridades || []).forEach(n => document.getElementById('f-esc').insertAdjacentHTML('beforeend', `<option value="${esc(n)}">${esc(n)}</option>`));
+    }
+    // Cidade não tem lista fixa: vem do banco e muda a cada currículo novo, então é
+    // remontada a cada carga do dashboard — preservando o que já estava selecionado.
+    preencherCidades(op.cidades);
+    preencherSexos(op.sexos);
+    preencherDisc(op.disc);
+  }
+  function preencherCidades(cidades) {
+    if (!Array.isArray(cidades)) return;
+    const sel = document.getElementById('f-cidade');
+    const assinatura = cidades.map(c => c.valor + ':' + c.n).join('|');
+    if (sel.dataset.assinatura === assinatura) return; // nada mudou: não mexe no select
+    sel.dataset.assinatura = assinatura;
+    const escolhida = sel.value;
+    sel.innerHTML = '<option value="">Cidade: todas</option>'
+      + cidades.map(c => `<option value="${esc(c.valor)}">${esc(c.rotulo)} (${c.n})</option>`).join('');
+    // Se a cidade escolhida sumiu da lista (ex.: candidato excluído), volta para "todas".
+    sel.value = escolhida;
+    if (sel.selectedIndex < 0) sel.value = '';
+  }
+  // Sexo: só aparecem as opções que existem no banco (com a contagem). Currículo que não
+  // declara o sexo cai em "Não informado" — a IA não deduz pelo nome.
+  function preencherSexos(sexos) {
+    if (!Array.isArray(sexos)) return;
+    const sel = document.getElementById('f-sexo');
+    const assinatura = sexos.map(s => s.valor + ':' + s.n).join('|');
+    if (sel.dataset.assinatura === assinatura) return;
+    sel.dataset.assinatura = assinatura;
+    const escolhida = sel.value;
+    sel.innerHTML = '<option value="">Sexo: todos</option>'
+      + sexos.map(s => `<option value="${esc(s.valor)}">${esc(s.rotulo)} (${s.n})</option>`).join('');
+    sel.value = escolhida;
+    if (sel.selectedIndex < 0) sel.value = '';
+  }
+  // DISC: mesma mecânica do sexo, mas aqui "Sem análise" é a opção mais útil no dia a dia
+  // — é a fila de quem o RH ainda não mandou a IA ler.
+  function preencherDisc(perfis) {
+    if (!Array.isArray(perfis)) return;
+    const sel = document.getElementById('f-disc');
+    const assinatura = perfis.map(p => p.valor + ':' + p.n).join('|');
+    if (sel.dataset.assinatura === assinatura) return;
+    sel.dataset.assinatura = assinatura;
+    const escolhida = sel.value;
+    sel.innerHTML = '<option value="">DISC: todos</option>'
+      + perfis.map(p => `<option value="${esc(p.valor)}">${esc(p.rotulo)} (${p.n})</option>`).join('');
+    sel.value = escolhida;
+    if (sel.selectedIndex < 0) sel.value = '';
+  }
+  function filtrosAtuais() {
+    return {
+      setor: document.getElementById('f-setor').value,
+      escolaridade: document.getElementById('f-esc').value,
+      cidade: document.getElementById('f-cidade').value,
+      sexo: document.getElementById('f-sexo').value,
+      disc: document.getElementById('f-disc').value,
+      faixa: document.getElementById('f-idade').value
+    };
+  }
+  function limparFiltros() {
+    ['f-setor','f-esc','f-cidade','f-sexo','f-disc','f-idade'].forEach(id => { document.getElementById(id).value = ''; });
+    atualizarArea();
+  }
+
+  // ===== Reprocessamento com quantidade escolhida na barra de leituras =====
+  // window.__lim guarda o estado do dia: { processados, limite, restante, maxSel, sel, ativo, ... }
+  function setSelReproc(n) {
+    const L = window.__lim;
+    if (!L || L.ativo) return;
+    L.sel = Math.max(0, Math.min(L.maxSel, Math.round(n)));
+    renderReprocBar();
+  }
+  function selecionarMaxReproc() { setSelReproc(window.__lim ? window.__lim.maxSel : 0); }
+
+  function renderReprocBar() {
+    const L = window.__lim; if (!L || !document.getElementById('limite-track')) return;
+    const track = document.getElementById('limite-track');
+    const ctrls = document.getElementById('reproc-ctrls');
+    // Reprocessar é exclusivo do TI. O RH vê a barra apenas como leitura (quantidade do dia).
+    if (!ehTI) {
+      L.sel = 0;
+      if (ctrls) ctrls.style.display = 'none';
+      track.style.cursor = 'default'; track.removeAttribute('title');
+    } else {
+      if (ctrls) ctrls.style.display = 'flex';
+      track.style.cursor = 'ew-resize';
+      track.title = 'Arraste (ou clique) para escolher quantos currículos reprocessar hoje';
+    }
+    const lim = L.limite || 1;
+    const pctFeitas = Math.min(100, L.processados / lim * 100);
+    const pctProj = Math.max(0, Math.min(100 - pctFeitas, L.sel / lim * 100));
+    const bar = document.getElementById('limite-bar');
+    bar.style.width = pctFeitas + '%';
+    bar.style.background = L.atingido ? 'var(--critico)'
+      : (pctFeitas >= 80 ? 'var(--atencao)' : 'var(--destaque)');
+    const proj = document.getElementById('limite-proj');
+    proj.style.left = pctFeitas + '%';
+    proj.style.width = pctProj + '%';
+    const handle = document.getElementById('limite-handle');
+    handle.style.display = (ehTI && L.maxSel > 0 && !L.ativo) ? 'block' : 'none';
+    handle.style.left = (pctFeitas + pctProj) + '%';
+    // números
+    document.getElementById('limite-num').textContent = L.processados;
+    document.getElementById('limite-proj-num').textContent = L.sel > 0 ? ' → ' + (L.processados + L.sel) : '';
+    if (!ehTI) return; // RH não vê os controles de reprocessamento
+    // botão + controles
+    const btn = document.getElementById('btnReproc');
+    const lab = document.getElementById('btnReprocLabel');
+    if (L.ativo) {
+      btn.disabled = true;
+    } else {
+      btn.disabled = L.sel <= 0;
+      if (lab) lab.textContent = L.sel > 0 ? `Reprocessar ${L.sel}` : 'Reprocessar';
+    }
+    document.getElementById('btnReprocMax').disabled = L.ativo || L.maxSel <= 0;
+    document.getElementById('btnReprocClear').disabled = L.ativo || L.sel <= 0;
+    // dica
+    const hint = document.getElementById('reproc-hint');
+    if (L.ativo) hint.textContent = '';
+    else if (L.maxSel <= 0) hint.textContent = L.reprocessaveis === 0 ? 'Nenhum currículo para reprocessar.' : 'Sem saldo de leitura hoje — tente amanhã.';
+    else if (L.sel <= 0) hint.textContent = `Arraste a barra: até ${L.maxSel} cabem hoje` + (L.reprocessaveis > L.maxSel ? ` (de ${L.reprocessaveis} no banco).` : '.');
+    else hint.textContent = `${L.sel} agora · ${L.limite - L.processados - L.sel} leitura(s) livre(s) depois` + (L.reprocessaveis > L.maxSel ? ` · ${L.reprocessaveis - L.maxSel} ficam p/ amanhã` : '') + '.';
+  }
+
+  // Arrasto/clique na barra → escolhe quantos reprocessar (trava no saldo do dia).
+  // Usa mouse + touch (universais) e ouve move/solta no DOCUMENTO inteiro: a trilha é
+  // baixa e o cursor sai dela na vertical ao arrastar — no track só, o move morreria.
+  (function initBarraReproc() {
+    const track = document.getElementById('limite-track');
+    if (!track) { console.warn('[reproc] #limite-track não encontrado — barra não inicializada'); return; }
+    let arrastando = false;
+    function xDe(e) { return (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX; }
+    function fromX(clientX) {
+      const L = window.__lim; if (!L || L.ativo || L.maxSel <= 0) return;
+      const r = track.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+      const reads = Math.round(frac * L.limite);
+      setSelReproc(reads - L.processados);
+    }
+    function onMove(e) { if (arrastando) { fromX(xDe(e)); if (e.cancelable) e.preventDefault(); } }
+    function onUp() {
+      if (!arrastando) return;
+      arrastando = false;
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+      document.removeEventListener('touchmove', onMove);
+      document.removeEventListener('touchend', onUp);
+    }
+    function onDown(e) {
+      const L = window.__lim;
+      if (!ehTI) return; // reprocessar é exclusivo do TI
+      if (!L || L.ativo || L.maxSel <= 0) { console.debug('[reproc] clique ignorado', L); return; }
+      arrastando = true;
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+      document.addEventListener('touchmove', onMove, { passive: false });
+      document.addEventListener('touchend', onUp);
+      fromX(xDe(e));
+      if (e.cancelable) e.preventDefault();
+    }
+    track.addEventListener('mousedown', onDown);
+    track.addEventListener('touchstart', onDown, { passive: false });
+    console.debug('[reproc] barra de reprocessamento inicializada');
+  })();
+
+  async function reprocessarSelecionados() {
+    const L = window.__lim; if (!L || L.sel <= 0) return;
+    if (!confirm(`Reprocessar ${L.sel} currículo(s) mais recente(s) com a IA? Roda em segundo plano, um por vez.`)) return;
+    const btn = document.getElementById('btnReproc');
+    btn.disabled = true;
+    const d = await fetch('/recrutamento/candidatos/reprocessar-todos', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ quantidade: L.sel })
+    }).then(r => r.json()).catch(() => ({ erro: 'Erro de conexão.' }));
+    if (d.sucesso) {
+      L.sel = 0; L.ativo = true;
+      document.getElementById('btnReprocLabel').textContent = `Reprocessando 0/${d.total}…`;
+      setTimeout(atualizarArea, 1200); // acompanhamento segue via d.lote no renderDashboard
+    } else {
+      alert(d.erro || 'Falha ao iniciar.');
+      btn.disabled = false;
+    }
+  }
+
+  function renderDashboard(d) {
+    preencherFiltros(d.opcoes);
+    const f = d.filtro || { ativo: false, n: d.analisados };
+    document.getElementById('f-info').textContent = f.ativo ? `${f.n} currículo(s) no filtro` : '';
+
+    document.getElementById('k-total').textContent = d.total;
+    document.getElementById('k-analisados').textContent = d.analisados;
+    document.getElementById('k-analisados-sub').textContent = d.total ? Math.round(d.analisados / d.total * 100) + '% do banco' : '';
+    document.getElementById('k-vagas').textContent = d.vagas_abertas;
+
+    // Leituras de hoje + barra interativa de reprocessamento. (Guard: página em cache
+    // sem os elementos novos não quebra o resto — basta dar hard-refresh.)
+    const lim = d.limite;
+    if (lim && document.getElementById('limite-track')) {
+      const lt = d.lote || { ativo: false };
+      const reprocessaveis = d.reprocessaveis || 0;
+      const maxSel = Math.max(0, Math.min(reprocessaveis, lim.restante));
+      // preserva a seleção do usuário entre re-renders (mas nunca acima do novo teto)
+      const selAnt = (window.__lim && !window.__lim.ativo) ? window.__lim.sel : 0;
+      window.__lim = {
+        processados: lim.processados, limite: lim.limite, restante: lim.restante,
+        atingido: lim.atingido, reprocessaveis, maxSel,
+        sel: Math.min(selAnt, maxSel), ativo: !!lt.ativo
+      };
+      document.getElementById('limite-max').textContent = lim.limite;
+      document.getElementById('limite-badge').innerHTML = lim.atingido
+        ? '<span class="rec-badge" style="background:color-mix(in srgb, var(--critico) 12%, transparent);color:var(--critico);border-color:var(--critico);">limite atingido</span>' : '';
+      renderReprocBar();
+
+      clearTimeout(window.__loteTimer);
+      if (lt.ativo) {
+        document.getElementById('btnReprocLabel').textContent =
+          `Reprocessando ${lt.feitos}/${lt.total}…${lt.falhas ? ` (${lt.falhas})` : ''}`;
+        document.getElementById('limite-sub').textContent =
+          `Reprocessamento em andamento: ${lt.feitos}/${lt.total} concluído(s).`;
+        window.__loteTimer = setTimeout(atualizarArea, 4000);
+      } else {
+        document.getElementById('limite-sub').textContent = lim.atingido
+          ? `Limite de ${lim.limite}/dia atingido — novos currículos ficam na fila e são lidos amanhã.`
+          : `${lim.restante} leitura(s) restante(s) hoje.`;
+      }
+    }
+
+    // Taxa de análise: sucesso × excluídos (fila fica de fora — ainda não foi tentada).
+    // Currículo que a IA não conseguiu ler é APAGADO do banco, então a perna vermelha
+    // vem do contador acumulado de descartes (+ qualquer falha residual no banco).
+    if (document.getElementById('taxa-ok-pct')) {
+      const desc = (d.descartados && d.descartados.total) || 0;
+      const ok = d.analisados || 0, fail = (d.falhas || 0) + desc, fila = d.pendentes || 0;
+      const tentados = ok + fail;
+      const pctOk = tentados ? Math.round(ok / tentados * 100) : 0;
+      const pctFail = tentados ? 100 - pctOk : 0;
+      document.getElementById('taxa-ok-pct').textContent = pctOk + '%';
+      document.getElementById('taxa-bar-ok').style.width = pctOk + '%';
+      document.getElementById('taxa-bar-fail').style.width = pctFail + '%';
+      document.getElementById('taxa-ok').textContent = `${ok} (${pctOk}%)`;
+      document.getElementById('taxa-fail').textContent = `${fail} (${pctFail}%)`;
+      document.getElementById('taxa-fila').textContent = fila;
+      const nota = document.getElementById('taxa-descarte-nota');
+      if (nota) {
+        if (!desc) {
+          nota.textContent = 'Nenhum currículo excluído até agora.';
+        } else {
+          const motivos = Object.entries((d.descartados && d.descartados.motivos) || {}).sort((a, b) => b[1] - a[1]);
+          const top = motivos.length ? ` Motivo mais comum: ${motivos[0][0]} (${motivos[0][1]}×).` : '';
+          // textContent: o motivo vem de mensagem de erro, não pode virar HTML.
+          nota.textContent = `${desc} currículo(s) excluído(s) automaticamente — arquivo e registro apagados porque a IA não conseguiu ler.${top}`;
+        }
+      }
+    }
+
+    // Anéis de progresso (a fração é a parte do banco; total e vagas ficam cheios).
+    const CIRC = 2 * Math.PI * 50;
+    const setAnel = (id, frac) => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute('stroke-dasharray', `${Math.max(0.02, Math.min(1, frac)) * CIRC} ${CIRC}`);
+    };
+    setAnel('r-total', 1);
+    setAnel('r-analisados', d.total ? d.analisados / d.total : 0);
+    setAnel('r-vagas', 1);
+
+    const C = CORES_TEMA[temaAtual()];
+    const centroN = f.ativo ? f.n : d.analisados;
+    const centroL = f.ativo ? 'no filtro' : 'analisados';
+
+    // Escolaridade: donut ordinal — todos os níveis na legenda (a escala é o gráfico).
+    const pe = d.por_escolaridade || {};
+    const segsE = ESC_ORDEM.map(n => ({ rotulo: n, valor: pe[n] || 0, cor: C.esc[n] }));
+    if (pe['Não informado']) segsE.push({ rotulo: 'Não informado', valor: pe['Não informado'], cor: C.neutro });
+    document.getElementById('chartEsc').innerHTML = donutHTML(segsE, centroN, centroL);
+
+    // Setores: donut categórico — top 5 nos slots validados, cauda em "Outros" (cinza).
+    let ps = Object.entries(d.por_setor || {}).sort((a, b) => b[1] - a[1]);
+    const semInfoSetor = (d.por_setor || {})['Não informado'] || 0;
+    ps = ps.filter(([s]) => s !== 'Não informado');
+    const segsS = ps.slice(0, 6).map(([s, v], i) => ({ rotulo: s, valor: v, cor: C.setores[i] }));
+    const resto = ps.slice(6).reduce((t, [, v]) => t + v, 0);
+    if (resto) segsS.push({ rotulo: 'Outros', valor: resto, cor: C.neutro });
+    if (semInfoSetor) segsS.push({ rotulo: 'Não informado', valor: semInfoSetor, cor: C.neutro2 });
+    document.getElementById('chartSetor').innerHTML = donutHTML(segsS, centroN, centroL);
+
+    const semInfo = (pe['Não informado'] || 0) + semInfoSetor;
+    const nota = document.getElementById('dashNota');
+    nota.classList.toggle('hide', !semInfo);
+    if (semInfo) nota.textContent = 'Currículos "Não informado" foram analisados antes dos campos novos — use "Reprocessar" no card do candidato para preencher escolaridade e setor.';
+  }
+
+  async function carregarDashboard() {
+    const f = filtrosAtuais();
+    const qs = new URLSearchParams(Object.entries(f).filter(([, v]) => v)).toString();
+    const d = await fetch('/recrutamento/dashboard' + (qs ? '?' + qs : '')).then(r => r.json()).catch(() => null);
+    if (!d || d.erro) return;
+    window.__dashData = d;
+    renderDashboard(d);
+  }
+
+  // Tooltip único, seguindo o mouse sobre qualquer elemento com data-tip (fatias, legenda).
+  const vizTip = document.createElement('div');
+  vizTip.className = 'viz-tip';
+  document.body.appendChild(vizTip);
+  document.addEventListener('mousemove', e => {
+    const alvo = e.target.closest && e.target.closest('[data-tip]');
+    if (alvo && alvo.dataset.tip) {
+      vizTip.textContent = alvo.dataset.tip;
+      vizTip.style.display = 'block';
+      vizTip.style.left = Math.min(e.clientX + 14, window.innerWidth - 260) + 'px';
+      vizTip.style.top = (e.clientY + 16) + 'px';
+    } else vizTip.style.display = 'none';
+  });
+
+  /* ---- CANDIDATOS ---- */
+  const drop = document.getElementById('drop'), file = document.getElementById('file');
+  drop.addEventListener('click', () => file.click());
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('hover'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('hover'));
+  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('hover'); enviar(e.dataTransfer.files); });
+  file.addEventListener('change', () => enviar(file.files));
+
+  async function enviar(files) {
+    if (!files || !files.length) return;
+    const fd = new FormData(); [...files].forEach(f => fd.append('curriculos', f));
+    document.getElementById('uploadMsg').textContent = `Enviando ${files.length} arquivo(s)...`;
+    const d = await fetch('/recrutamento/candidatos/upload', { method:'POST', body: fd }).then(r => r.json());
+    document.getElementById('uploadMsg').textContent = d.sucesso
+      ? `${d.recebidos} recebido(s). A IA está lendo — a lista atualiza sozinha.` : (d.erro || 'Falha no envio.');
+    if (d.sucesso) setTimeout(carregarCandidatos, 1500);
+  }
+
+  document.getElementById('q').addEventListener('keydown', e => { if (e.key === 'Enter') carregarCandidatos(); });
+
+  function contatoHTML(c) {
+    const tel = (c.telefone || '').trim(), email = (c.email || '').trim();
+    const out = [];
+    if (tel) { const dig = tel.replace(/\D/g, ''); out.push(`<a class="contato wa" href="https://wa.me/${dig}" target="_blank" rel="noopener" title="Chamar no WhatsApp"><svg class="icon"><use href="#i-phone"/></svg>${esc(tel)}</a>`); }
+    if (email) out.push(`<a class="contato" href="mailto:${esc(email)}" title="Enviar e-mail"><svg class="icon"><use href="#i-mail"/></svg>${esc(email)}</a>`);
+    return out.length ? `<div class="contato-row">${out.join('')}</div>` : '';
+  }
+
+  async function carregarCandidatos() {
+    const q = document.getElementById('q').value.trim();
+    const params = new URLSearchParams({ q });
+    const f = filtrosAtuais();
+    if (f.setor) params.set('setor', f.setor);
+    if (f.escolaridade) params.set('escolaridade', f.escolaridade);
+    if (f.cidade) params.set('cidade', f.cidade);
+    if (f.sexo) params.set('sexo', f.sexo);
+    if (f.disc) params.set('disc', f.disc);
+    if (f.faixa) params.set('faixa', f.faixa);
+    const filtroAtivo = !!(f.setor || f.escolaridade || f.cidade || f.sexo || f.disc || f.faixa);
+    let lista = await fetch('/recrutamento/candidatos?' + params).then(r => r.json());
+    if (!Array.isArray(lista)) lista = [];
+    // Filtro especial vindo dos sininhos (client-side sobre o que o servidor devolveu).
+    if (filtroEspecial === 'problemas') lista = lista.filter(c => !c.processado);
+    else if (filtroEspecial === 'email') lista = lista.filter(c => (c.origem || '').toLowerCase() === 'email');
+    const rotuloEsp = filtroEspecial === 'problemas' ? 'falhas/pendentes' : (filtroEspecial === 'email' ? 'recebidos por e-mail' : '');
+    document.getElementById('cand-info').innerHTML = `${lista.length} ${lista.length === 1 ? 'perfil' : 'perfis'}${filtroAtivo ? ' no filtro' : ''}${q ? ' · busca: "' + esc(q) + '"' : ''}`
+      + (rotuloEsp ? ` · <b>${rotuloEsp}</b> <a href="#" title="Limpar filtro" onclick="limparFiltroEspecial();return false;" style="text-decoration:none;"><svg class="icon" style="width:.85em;height:.85em;"><use href="#i-x"/></svg></a>` : '');
+    const el = document.getElementById('listaCand');
+    if (!lista.length) { el.innerHTML = `<div class="vazio-state">${filtroAtivo || q ? 'Nenhum perfil com essa busca/filtros.' : 'Nenhum perfil ainda. Envie currículos acima.'}</div>`; return; }
+    let processando = false;
+    el.innerHTML = lista.map(c => {
+      if (!c.processado && !c.erro) processando = true;
+      const habs = (c.habilidades||[]).slice(0,10).map(h => `<span class="tag">${esc(h)}</span>`).join('');
+      // Sexo abre a linha de meta — mesma ordem do perfil, para a leitura ser a mesma nos
+      // dois lugares. Quando é palpite pelo nome, sai grifado (ver .meta-est) e o title
+      // explica; sem isso o card mostraria uma estimativa com cara de dado confirmado.
+      const si = c.sexo_info || {};
+      const sexoTxt = si.sexo === 'F' ? 'Feminino' : (si.sexo === 'M' ? 'Masculino' : '');
+      const sexoMeta = sexoTxt
+        ? `<span class="${si.origem === 'estimado' ? 'meta-est' : ''}" title="${si.origem === 'estimado'
+            ? 'Sexo estimado pelo primeiro nome — o currículo não declara. Pode errar.'
+            : 'Sexo informado no próprio currículo.'}">${sexoTxt}</span>`
+        : '';
+      const meta = [sexoMeta, ...[c.cargo_pretendido, c.setor, c.escolaridade, c.idade ? c.idade+' anos' : '', c.cidade, c.anos_experiencia ? c.anos_experiencia+' anos de exp.' : ''].filter(Boolean).map(esc)].filter(Boolean).join(' · ');
+      // Selo DISC: só para quem já foi analisado. A letra é o suficiente no card — o
+      // detalhe (escores, evidências, ressalvas) fica no perfil.
+      const dsc = c.disc && c.disc.perfil
+        ? `<span class="disc-selo disc-${c.disc.perfil.toLowerCase()}" title="${esc('DISC estimado: ' + (c.disc.perfil_nome || '') + (c.disc.titulo ? ' — ' + c.disc.titulo : '') + ' · confiança ' + (c.disc.confianca || '—') + '. Estimativa a partir do currículo, não é teste aplicado.')}">${esc(c.disc.perfil)}</span>`
+        : '';
+      const st = !c.processado && c.erro ? '<span class="st-badge" style="background:color-mix(in srgb, var(--critico) 12%, transparent);color:var(--critico);">falha</span>'
+        : !c.processado ? '<span class="st-badge" style="background:color-mix(in srgb, var(--atencao) 12%, transparent);color:var(--atencao);">processando…</span>'
+        : `<span class="st-badge">${esc(c.status)}</span>`;
+      return `<div class="item item-click" onclick="abrirPerfil('${c._id}', event)" title="Abrir perfil completo">
+        <div class="l1"><div class="nome">${esc(c.nome)} <span class="st-badge">${esc(c.origem)}</span></div><div>${dsc}${st}</div></div>
+        ${contatoHTML(c)}
+        <div class="meta">${meta}</div>
+        <div class="resumo">${esc(c.resumo || (c.erro ? 'Erro: '+c.erro : ''))}</div>
+        <div class="tags">${habs}</div>
+        <div style="margin-top:.6rem; display:flex; gap:.5rem; flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" onclick="abrirPerfil('${c._id}')"><svg class="icon"><use href="#i-user"/></svg>Perfil</button>
+          <select onchange="mudarStatus('${c._id}', this.value)" style="width:auto; font-size:.8rem;">
+            ${['Novo','Triado','Entrevistar','Descartado','Contratado'].map(s => `<option ${s===c.status?'selected':''}>${s}</option>`).join('')}
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="verCurriculo('${c._id}')"><svg class="icon"><use href="#i-file"/></svg>Ver currículo</button>
+          ${ehTI ? `<button class="btn btn-ghost btn-sm" onclick="reprocessar('${c._id}')" title="Rodar a IA de novo (preenche campos novos como escolaridade/setor)"><svg class="icon"><use href="#i-refresh"/></svg>Reprocessar</button>` : ''}
+          <button class="btn btn-ghost btn-sm" style="color:var(--critico);" onclick="excluirCand('${c._id}')">Excluir</button>
+        </div></div>`;
+    }).join('');
+    if (processando) setTimeout(carregarCandidatos, 4000);
+  }
+  // Abre o currículo original em nova aba (PDF/imagem renderiza no navegador; Word baixa).
+  function verCurriculo(id) {
+    window.open('/recrutamento/candidatos/' + id + '/arquivo', '_blank', 'noopener');
+  }
+
+  /* ---- PERFIL (gerenciador) ---- */
+  async function abrirPerfil(id, ev) {
+    // Clique no card abre o perfil, mas não quando foi num botão/select/link interno.
+    if (ev && ev.target.closest('button, select, a')) return;
+    const ov = document.getElementById('perfilOverlay');
+    ov.classList.add('open');
+    document.getElementById('perfilNome').textContent = '…';
+    document.getElementById('perfilSub').textContent = '';
+    document.getElementById('perfilBody').innerHTML = '<div class="vazio-state">Carregando…</div>';
+    const [c, avals] = await Promise.all([
+      fetch('/recrutamento/candidatos/' + id).then(r => r.json()).catch(() => null),
+      fetch('/recrutamento/candidatos/' + id + '/avaliacoes').then(r => r.json()).catch(() => [])
+    ]);
+    if (!c || c.erro) { document.getElementById('perfilBody').innerHTML = '<div class="vazio-state">Não foi possível carregar o perfil.</div>'; return; }
+    const d = c.dados || {};
+    document.getElementById('perfilNome').textContent = c.nome || 'Sem nome';
+    document.getElementById('perfilSub').textContent = d.cargo_pretendido || 'Cargo não informado';
+    // ===== Faixa de identidade: sexo primeiro, explícito =====
+    // sexo_info vem do servidor já resolvido: 'declarado' (o currículo diz) ou
+    // 'estimado' (palpite pelo primeiro nome, para os currículos antigos).
+    const si = c.sexo_info || { sexo: '', origem: '' };
+    const rotuloSexo = si.sexo === 'F' ? 'Feminino' : (si.sexo === 'M' ? 'Masculino' : 'Não informado');
+    const estimado = si.origem === 'estimado';
+    const dicaSexo = si.origem === 'declarado'
+      ? 'Informado no próprio currículo.'
+      : (estimado ? 'Estimado pelo primeiro nome — o currículo não declara o sexo. Pode errar.'
+                  : 'O currículo não declara e o nome não permite estimar.');
+    const chip = (k, v) => `<span class="pf-chip"><span class="k">${k}</span>${esc(v)}</span>`;
+    const chips = [
+      `<span class="pf-chip pf-chip-sexo${estimado ? ' pf-chip-estimado' : ''}" title="${esc(dicaSexo)}">`
+        + `<span class="k">Sexo</span>${rotuloSexo}${estimado ? '<span class="est">estimado</span>' : ''}</span>`,
+      d.idade ? chip('Idade', d.idade + ' anos') : '',
+      d.cidade ? chip('Cidade', d.cidade) : '',
+      d.escolaridade ? chip('Escolaridade', d.escolaridade) : '',
+      d.setor ? chip('Setor', d.setor) : '',
+      d.anos_experiencia ? chip('Experiência', d.anos_experiencia + ' anos') : '',
+      // O DISC entra na faixa como PÍLULA TRACEJADA (mesma convenção do sexo estimado):
+      // é leitura da IA, não dado do currículo.
+      chipDiscHTML(c.disc)
+    ].filter(Boolean).join('');
+    const identidade = `<div class="pf-id">
+        <div class="pf-avatar">${esc((c.nome || '?').trim()[0] || '?').toUpperCase()}</div>
+        <div class="pf-chips">${chips}</div>
+      </div>`;
+
+    const exps = (d.experiencias || []).map(e => `<div class="pf-item"><b>${esc(e.cargo || '')}</b> — ${esc(e.empresa || '')} <span class="small">${esc(e.periodo || '')}</span>${e.descricao ? `<div class="small">${esc(e.descricao)}</div>` : ''}</div>`).join('') || '<span class="small">—</span>';
+    const fors = (d.formacoes || []).map(f => `<div class="pf-item"><b>${esc(f.curso || '')}</b> — ${esc(f.instituicao || '')} <span class="small">${[f.nivel, f.conclusao].filter(Boolean).map(esc).join(' · ')}</span></div>`).join('') || '<span class="small">—</span>';
+    const avalHtml = (avals || []).length ? avals.map(a => {
+      const cls = a.nota >= 70 ? 'alta' : (a.nota >= 40 ? 'media' : 'baixa');
+      return `<div class="pf-item">
+        <div style="display:flex; justify-content:space-between; gap:10px; align-items:baseline;">
+          <b>${esc(a.vaga)}</b>
+          <span style="white-space:nowrap;"><span class="nota ${cls}" style="font-size:1.1rem;">${a.nota}</span> <span class="rec-badge rec-${esc(a.recomendacao)}">${esc(a.recomendacao)}</span></span>
+        </div>
+        ${a.resumo ? `<div class="small">${esc(a.resumo)}</div>` : ''}
+      </div>`;
+    }).join('') : '<span class="small">Ainda não triado em nenhuma vaga — use a aba Vagas &amp; Triagem.</span>';
+    document.getElementById('perfilBody').innerHTML = `
+      ${c.processado ? '' : `<div class="aviso">Currículo ainda não analisado pela IA${c.erro ? ' — erro: ' + esc(c.erro) : ''}.</div>`}
+      ${identidade}
+      ${contatoHTML({ telefone: d.telefone, email: d.email })}
+      <div class="pf-grid">
+        <div>
+          <div class="pf-h">Resumo</div><div class="small">${esc(d.resumo || '—')}</div>
+          <div class="pf-h">Habilidades</div><div class="tags">${(d.habilidades || []).map(h => `<span class="tag">${esc(h)}</span>`).join('') || '<span class="small">—</span>'}</div>
+          <div class="pf-h">Idiomas</div><div class="small">${(d.idiomas || []).map(esc).join(', ') || '—'}</div>
+          <div class="pf-h">Pretensão salarial</div><div class="small">${esc(d.pretensao_salarial || '—')}</div>
+        </div>
+        <div>
+          <div class="pf-h">Experiências</div>${exps}
+          <div class="pf-h">Formações</div>${fors}
+        </div>
+      </div>
+      <div class="pf-h">Perfil comportamental — DISC estimado</div>
+      <div id="discBox">${discHTML(c._id, c.disc)}</div>
+      <div class="pf-h">Avaliações nas vagas</div>${avalHtml}
+      <div class="divider"></div>
+      <div style="display:flex; gap:.5rem; flex-wrap:wrap; align-items:center;">
+        <select onchange="mudarStatus('${c._id}', this.value)" style="width:auto;">
+          ${['Novo','Triado','Entrevistar','Descartado','Contratado'].map(s => `<option ${s === c.status ? 'selected' : ''}>${s}</option>`).join('')}
+        </select>
+        <button class="btn btn-ghost btn-sm" onclick="verCurriculo('${c._id}')"><svg class="icon"><use href="#i-file"/></svg>Ver currículo</button>
+        ${ehTI ? `<button class="btn btn-ghost btn-sm" onclick="fecharPerfil(); reprocessar('${c._id}');"><svg class="icon"><use href="#i-refresh"/></svg>Reprocessar</button>` : ''}
+        <button class="btn btn-ghost btn-sm" style="color:var(--critico);" onclick="fecharPerfil(); excluirCand('${c._id}');">Excluir</button>
+      </div>`;
+  }
+  function fecharPerfil() { document.getElementById('perfilOverlay').classList.remove('open'); }
+  addEventListener('keydown', e => { if (e.key === 'Escape') fecharPerfil(); });
+  async function mudarStatus(id, status) {
+    await fetch('/recrutamento/candidatos/'+id+'/status', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({status}) });
+  }
+  async function reprocessar(id) {
+    const d = await fetch('/recrutamento/candidatos/'+id+'/reprocessar', { method:'POST' }).then(r => r.json());
+    if (!d.sucesso) alert((d.erro || 'Falha ao reprocessar.') + (d.excluido ? '\n\nO currículo foi EXCLUÍDO (arquivo e registro apagados) por não ter sido lido.' : ''));
+    carregarCandidatos();
+  }
+  async function excluirCand(id) {
+    if (!confirm('Excluir este candidato?')) return;
+    await fetch('/recrutamento/candidatos/'+id, { method:'DELETE' }); carregarCandidatos();
+  }
+
+  /* ---- DISC (perfil comportamental estimado) ---- */
+  // O DISC de verdade é um questionário que a PESSOA responde. Aqui não há questionário:
+  // a IA lê o currículo e levanta uma hipótese. Toda a tela repete isso — o risco de um
+  // palpite virar "laudo" no meio de uma contratação é justamente o que se quer evitar.
+  const DISC_META = {
+    D: { nome: 'Dominância',   legenda: 'Resultado, decisão, desafio' },
+    I: { nome: 'Influência',   legenda: 'Pessoas, comunicação, persuasão' },
+    S: { nome: 'Estabilidade', legenda: 'Constância, paciência, equipe' },
+    C: { nome: 'Conformidade', legenda: 'Regra, precisão, detalhe' }
+  };
+  const CONF_ROTULO = { baixa: 'baixa', media: 'média', alta: 'alta' };
+  const DISC_AVISO = 'Estimativa da IA a partir do currículo — o candidato não respondeu a nenhum questionário. Serve para preparar a entrevista, não substitui o teste DISC aplicado.';
+
+  // Pílula do DISC na faixa de identidade. Fora do discHTML de propósito: ela mora na
+  // faixa do topo do modal, que é montada antes — e precisa ser injetada depois quando o
+  // perfil é gerado com o modal já aberto.
+  function chipDiscHTML(disc) {
+    if (!disc || !disc.perfil) return '';
+    return `<span class="pf-chip pf-chip-disc pf-chip-estimado disc-${disc.perfil.toLowerCase()}" title="Estimativa da IA a partir do currículo — não é teste DISC aplicado.">`
+      + `<span class="k">DISC</span>${esc(disc.perfil)} · ${esc(disc.titulo || disc.perfil_nome || '')}<span class="est">estimado</span></span>`;
+  }
+  function atualizarChipDisc(disc) {
+    const chips = document.querySelector('#perfilBody .pf-chips');
+    if (!chips) return;
+    const antigo = chips.querySelector('.pf-chip-disc');
+    if (antigo) antigo.remove();
+    if (disc && disc.perfil) chips.insertAdjacentHTML('beforeend', chipDiscHTML(disc));
+  }
+
+  function discBarras(escores, dominante) {
+    return ['D','I','S','C'].map(f => {
+      const v = Math.max(0, Math.min(100, parseInt((escores || {})[f], 10) || 0));
+      const m = DISC_META[f];
+      return `<div class="disc-linha${f === dominante ? ' dom' : ''}" title="${esc(m.nome + ' — ' + m.legenda)}">
+        <span class="disc-letra disc-${f.toLowerCase()}">${f}</span>
+        <span class="disc-nome">${esc(m.nome)}</span>
+        <span class="disc-barra"><i class="disc-${f.toLowerCase()}" style="width:${v}%"></i></span>
+        <span class="disc-val">${v}%</span>
+      </div>`;
+    }).join('');
+  }
+
+  function discHTML(id, disc) {
+    if (!disc || !disc.perfil) {
+      return `<div class="disc-vazio">
+        <div class="small">${esc(DISC_AVISO)}</div>
+        <button class="btn btn-sm" onclick="gerarDisc('${id}')"><svg class="icon"><use href="#i-user"/></svg>Estimar perfil DISC</button>
+      </div>`;
+    }
+    const conf = String(disc.confianca || 'baixa');
+    const li = (arr) => (arr || []).map(x => `<li>${esc(x)}</li>`).join('');
+    const bloco = (titulo, arr, cls) => (arr || []).length
+      ? `<div class="disc-bloco ${cls || ''}"><div class="pf-h">${titulo}</div><ul class="disc-lista">${li(arr)}</ul></div>` : '';
+    return `<div class="disc-card">
+      <div class="disc-topo">
+        <div class="disc-selo-g disc-${esc(disc.perfil.toLowerCase())}">${esc(disc.perfil)}</div>
+        <div>
+          <div class="disc-titulo">${esc(disc.titulo || disc.perfil_nome || '')}</div>
+          <div class="small">${esc(disc.perfil_nome || '')}${disc.secundario_nome ? ' com traço de ' + esc(disc.secundario_nome) : ''}</div>
+        </div>
+        <span class="disc-conf conf-${esc(conf)}" title="O quanto o currículo sustenta esta leitura.">confiança ${esc(CONF_ROTULO[conf] || conf)}</span>
+      </div>
+      <div class="aviso disc-aviso">${esc(DISC_AVISO)}</div>
+      <div class="disc-barras">${discBarras(disc.escores, disc.perfil)}</div>
+      ${disc.resumo ? `<div class="small disc-resumo">${esc(disc.resumo)}</div>` : ''}
+      <div class="disc-grid">
+        ${bloco('Pontos fortes prováveis', disc.pontos_fortes)}
+        ${bloco('Pontos de atenção', disc.cuidados, 'disc-cuidados')}
+      </div>
+      ${disc.ambiente_ideal ? `<div class="pf-h">Onde tende a render mais</div><div class="small">${esc(disc.ambiente_ideal)}</div>` : ''}
+      ${bloco('O que perguntar na entrevista para confirmar', disc.perguntas_entrevista)}
+      ${bloco('No que a IA se baseou (trechos do currículo)', disc.evidencias)}
+      <div class="disc-rodape small">
+        Gerado em ${disc.gerado_em ? new Date(disc.gerado_em).toLocaleString('pt-BR') : '—'}${disc.por ? ' por ' + esc(disc.por) : ''}
+        · base: ${disc.base === 'texto' ? 'currículo completo' : 'campos extraídos (arquivo original indisponível)'}
+        <span class="disc-acoes">
+          <button class="btn btn-ghost btn-sm" onclick="gerarDisc('${id}', true)"><svg class="icon"><use href="#i-refresh"/></svg>Refazer</button>
+          <button class="btn btn-ghost btn-sm" style="color:var(--critico);" onclick="limparDisc('${id}')">Apagar análise</button>
+        </span>
+      </div>
+    </div>`;
+  }
+
+  async function gerarDisc(id, refazer) {
+    const box = document.getElementById('discBox');
+    if (!box) return;
+    box.innerHTML = '<div class="disc-vazio"><div class="small">Lendo o currículo e estimando o perfil… (alguns segundos)</div></div>';
+    const r = await fetch('/recrutamento/candidatos/' + id + '/disc' + (refazer ? '?refazer=1' : ''), { method: 'POST' });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.disc) {
+      box.innerHTML = `<div class="disc-vazio">
+        <div class="aviso">${esc(d.erro || 'Não foi possível estimar o perfil agora.')}</div>
+        <button class="btn btn-sm" onclick="gerarDisc('${id}'${refazer ? ', true' : ''})">Tentar de novo</button>
+      </div>`;
+      return;
+    }
+    box.innerHTML = discHTML(id, d.disc);
+    atualizarChipDisc(d.disc); // a faixa de identidade foi montada antes de existir DISC
+    carregarCandidatos();      // o selo do card e o filtro DISC passam a contar este candidato
+  }
+
+  async function limparDisc(id) {
+    if (!confirm('Apagar a estimativa de perfil DISC deste candidato?')) return;
+    await fetch('/recrutamento/candidatos/' + id + '/disc', { method: 'DELETE' });
+    const box = document.getElementById('discBox');
+    if (box) box.innerHTML = discHTML(id, null);
+    atualizarChipDisc(null);
+    carregarCandidatos();
+  }
+
+  /* ---- VAGAS ---- */
+  let vagaSel = null;
+  document.getElementById('formVaga').addEventListener('submit', async e => {
+    e.preventDefault();
+    const body = { titulo:v('v_titulo'), setor:v('v_setor'), senioridade:v('v_senioridade'), local:v('v_local'), descricao:v('v_descricao'), habilidades:v('v_habilidades') };
+    const d = await fetch('/recrutamento/vagas', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) }).then(r => r.json());
+    if (d._id) { e.target.reset(); carregarVagas(); } else alert(d.erro || 'Falha ao criar vaga.');
+  });
+  function v(id){ return document.getElementById(id).value.trim(); }
+
+  async function carregarVagas() {
+    const vagas = await fetch('/recrutamento/vagas').then(r => r.json());
+    const el = document.getElementById('listaVagas');
+    if (!vagas.length) { el.innerHTML = '<div class="vazio-state">Nenhuma vaga cadastrada.</div>'; return; }
+    el.innerHTML = vagas.map(vg => {
+      const av = vg.avaliados != null ? vg.avaliados : (vg.avaliacoes ? Object.keys(vg.avaliacoes).length : 0);
+      return `
+      <div class="item item-click" onclick="selecionarVaga('${vg._id}')">
+        <div class="l1"><div class="nome">${esc(vg.titulo)}</div><span class="st-badge st-${vg.status}">${esc(vg.status)}</span></div>
+        <div class="meta">${[vg.setor, vg.senioridade, vg.local].filter(Boolean).map(esc).join(' · ')}</div>
+        <div class="meta" style="color:var(--muted);">${av} candidato(s) avaliado(s) pela IA</div>
+        <div class="tags">${(vg.habilidades||[]).slice(0,8).map(h=>`<span class="tag">${esc(h)}</span>`).join('')}</div>
+        <div style="margin-top:.5rem; display:flex; gap:.5rem; align-items:center;" onclick="event.stopPropagation();">
+          <button class="btn btn-primary btn-sm" onclick="selecionarVaga('${vg._id}'); setTimeout(()=>verRanking(),200)">Triar / ver</button>
+          <select onchange="mudarStatusVaga('${vg._id}', this.value)" style="width:auto; font-size:.78rem;">
+            ${['Aberta','Pausada','Encerrada'].map(s=>`<option ${s===vg.status?'selected':''}>${s}</option>`).join('')}
+          </select>
+          <button class="btn btn-ghost btn-sm" style="color:var(--critico);" onclick="excluirVaga('${vg._id}')">Excluir</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  async function mudarStatusVaga(id, status) {
+    const d = await fetch('/recrutamento/vagas/'+id+'/status', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({status}) }).then(r => r.json());
+    if (!d.sucesso) alert(d.erro || 'Falha ao mudar o status.');
+    carregarVagas();
+    carregarDashboard(); // o anel "Vagas abertas" acompanha
+  }
+  async function selecionarVaga(id) {
+    vagaSel = (await fetch('/recrutamento/vagas').then(r => r.json())).find(x => x._id === id);
+    document.getElementById('painelTriagem').classList.remove('hide');
+    document.getElementById('tituloTriagem').textContent = 'Triagem — ' + vagaSel.titulo;
+    document.getElementById('msgTriagem').textContent = '';
+    document.getElementById('painelTriagem').scrollIntoView({ behavior:'smooth' });
+    verRanking();
+  }
+  async function checarIA() {
+    const el = document.getElementById('iaStatusBadge');
+    if (el) el.innerHTML = '<span class="st-badge">verificando…</span>';
+    const s = await fetch('/recrutamento/ia/status').then(r => r.json()).catch(() => null);
+    if (!el) return;
+    if (!s || s.erro) { el.innerHTML = '<span class="st-badge">IA indisponível</span>'; return; }
+    const t = s.triagem, r = s.reserva;
+    if (s.pode_triar) {
+      const via = t.disponiveis > 0 ? `triagem ${t.disponiveis}/${t.total}` : `reserva ${r.disponiveis}/${r.total}`;
+      el.innerHTML = `<span class="rec-badge rec-Entrevistar">IA disponível</span> <span style="color:var(--muted);">${via} conta(s) com saldo hoje</span>`;
+    } else {
+      el.innerHTML = `<span class="rec-badge rec-Descartar">limite diário atingido</span> <span style="color:var(--muted);">triagem ${t.disponiveis}/${t.total} · reserva ${r.disponiveis}/${r.total} — sem saldo hoje, tente mais tarde</span>`;
+    }
+  }
+
+  let triagemPollTimer = null;
+  async function triar() {
+    if (!vagaSel) return;
+    const btn = document.getElementById('btnTriar'), msg = document.getElementById('msgTriagem');
+    btn.disabled = true; msg.textContent = '';
+    const d = await fetch('/recrutamento/vagas/'+vagaSel._id+'/triar', { method:'POST' }).then(r => r.json()).catch(() => ({ erro: 'Erro de conexão.' }));
+    if (!d.iniciada) { btn.disabled = false; msg.textContent = d.erro || 'Falha na triagem.'; return; }
+    document.getElementById('triagemProg').classList.remove('hide');
+    setTriagemProg(0, d.total || 0);
+    pollTriagem();
+  }
+  function setTriagemProg(feitos, total, txt) {
+    const pct = total ? Math.round(feitos / total * 100) : 0;
+    document.getElementById('triagemProgBar').style.width = pct + '%';
+    document.getElementById('triagemProgTxt').innerHTML = txt || `Avaliando ${feitos} de ${total} candidato(s)… ${pct}%`;
+  }
+  async function pollTriagem() {
+    clearTimeout(triagemPollTimer);
+    if (!vagaSel) return;
+    const s = await fetch('/recrutamento/vagas/'+vagaSel._id+'/triar/status').then(r => r.json()).catch(() => null);
+    if (!s) { triagemPollTimer = setTimeout(pollTriagem, 2000); return; }
+    if (s.ativo) {
+      setTriagemProg(s.feitos, s.total);
+      triagemPollTimer = setTimeout(pollTriagem, 1500);
+      return;
+    }
+    const btn = document.getElementById('btnTriar'), msg = document.getElementById('msgTriagem'), prog = document.getElementById('triagemProg');
+    btn.disabled = false;
+    if (s.erro) {
+      msg.textContent = s.erro;
+      prog.classList.add('hide');
+    } else if (s.concluida) {
+      setTriagemProg(s.total || 0, s.total || 0, `<svg class="icon"><use href="#i-check"/></svg>Concluído — ${s.avaliados || 0} avaliado(s).`);
+      msg.textContent = `${s.avaliados || 0} candidato(s) avaliado(s).`;
+      setTimeout(() => prog.classList.add('hide'), 1400);
+      verRanking();
+    } else {
+      prog.classList.add('hide');
+    }
+  }
+  async function verRanking() {
+    if (!vagaSel) return;
+    const lista = await fetch('/recrutamento/vagas/'+vagaSel._id+'/ranking').then(r => r.json());
+    const el = document.getElementById('ranking');
+    if (!lista.length) { el.innerHTML = '<div class="vazio-state">Sem triagem ainda. Clique em “Triar candidatos com IA”.</div>'; return; }
+    el.innerHTML = lista.map(c => {
+      const cls = c.nota >= 70 ? 'alta' : (c.nota >= 40 ? 'media' : 'baixa');
+      return `<div class="item item-click" onclick="abrirPerfil('${c.candidato_id}', event)" title="Abrir perfil completo">
+        <div class="l1"><div class="nome">${esc(c.nome)}</div>
+          <div style="text-align:right;"><span class="nota ${cls}">${c.nota}</span>
+          <div><span class="rec-badge rec-${esc(c.recomendacao)}">${esc(c.recomendacao)}</span></div></div></div>
+        <div class="meta">${[c.cargo_pretendido,c.cidade,c.anos_experiencia?c.anos_experiencia+' anos':''].filter(Boolean).map(esc).join(' · ')}</div>
+        <div class="resumo">${esc(c.resumo)}</div>
+        <div class="grid2" style="margin-top:.5rem;">
+          <div class="small"><b>Pontos fortes:</b><br>${(c.pontos_fortes||[]).map(esc).join('<br>')||'—'}</div>
+          <div class="small"><b>Lacunas:</b><br>${(c.lacunas||[]).map(esc).join('<br>')||'—'}</div>
+        </div>
+        <div style="margin-top:.6rem; display:flex; gap:.5rem; flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" onclick="abrirPerfil('${c.candidato_id}')"><svg class="icon"><use href="#i-user"/></svg>Perfil</button>
+          <button class="btn btn-ghost btn-sm" onclick="verCurriculo('${c.candidato_id}')"><svg class="icon"><use href="#i-file"/></svg>Ver currículo original</button>
+          ${c.recomendacao === 'Entrevistar' ? `<button class="btn btn-ghost btn-sm" onclick="aplicarRecomendacao('${c.candidato_id}', 'Entrevistar', this)"><svg class="icon"><use href="#i-check"/></svg>Marcar p/ entrevista</button>` : ''}
+          ${c.recomendacao === 'Descartar' ? `<button class="btn btn-ghost btn-sm" style="color:var(--critico);" onclick="aplicarRecomendacao('${c.candidato_id}', 'Descartado', this)">Descartar candidato</button>` : ''}
+        </div></div>`;
+    }).join('');
+  }
+  // Um clique transforma a recomendação da IA no status do candidato.
+  async function aplicarRecomendacao(id, status, btn) {
+    await mudarStatus(id, status);
+    if (btn) { btn.innerHTML = `<svg class="icon"><use href="#i-check"/></svg>${esc(status)}`; btn.disabled = true; }
+  }
+  async function excluirVaga(id) {
+    if (!confirm('Excluir esta vaga e sua triagem?')) return;
+    await fetch('/recrutamento/vagas/'+id, { method:'DELETE' });
+    if (vagaSel && vagaSel._id === id) { vagaSel = null; document.getElementById('painelTriagem').classList.add('hide'); }
+    carregarVagas();
+  }
+
+  /* ---- CONFIG (TI) ---- */
+  const CAMPOS = ['GROQ_API_KEY','GROQ_BASE_URL','MODELO_IA','EMAIL_HOST','EMAIL_PORT','EMAIL_USER','EMAIL_PASS','EMAIL_INTERVALO_MS','EMAIL_FILTRO','WHATSAPP_GRUPO_NOME','WHATSAPP_AUTOINICIAR'];
+
+  /* ---- PROMPT DA IA (critérios gerais + por setor) ---- */
+  let iaPromptsMontado = false;
+  function renderPromptsIA(p) {
+    if (!p) return;
+    document.getElementById('iaBase').textContent = p.base || '';
+    if (iaPromptsMontado) return; // não sobrescreve o que o TI está digitando (o poll roda a cada 3s)
+    iaPromptsMontado = true;
+    document.getElementById('ia-geral').value = p.geral || '';
+    document.getElementById('iaSetores').innerHTML = (p.setores_oficiais || []).map(s => `
+      <label>Critérios do setor: <b>${esc(s)}</b></label>
+      <textarea id="ia-setor-${esc(s)}" style="min-height:52px;" placeholder="Vazio = sem critério específico para ${esc(s)}."></textarea>
+    `).join('');
+    (p.setores_oficiais || []).forEach(s => {
+      const el = document.getElementById('ia-setor-' + s);
+      if (el) el.value = (p.setores && p.setores[s]) || '';
+    });
+  }
+  async function salvarPromptsIA() {
+    const setores = {};
+    document.querySelectorAll('[id^="ia-setor-"]').forEach(el => { setores[el.id.replace('ia-setor-', '')] = el.value; });
+    const body = { geral: document.getElementById('ia-geral').value, setores };
+    const msg = document.getElementById('msgIA'); msg.textContent = 'Salvando…';
+    let d;
+    try {
+      const r = await fetch('/recrutamento/config/ia', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+      if (r.status === 404) { msg.textContent = 'O servidor está numa versão antiga — reinicie o servidor e tente de novo.'; return; }
+      d = await r.json();
+    } catch (e) { msg.textContent = 'Erro de conexão — o servidor está no ar?'; return; }
+    msg.textContent = d.sucesso ? 'Salvo — vale na próxima triagem.' : (d.erro || 'Falha.');
+  }
+  function rel(iso) {
+    if (!iso) return '—';
+    const s = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+    if (s < 0) return 'agora';
+    if (s < 10) return 'agora mesmo';
+    if (s < 60) return `há ${s}s`;
+    if (s < 3600) return `há ${Math.floor(s/60)} min`;
+    if (s < 86400) return `há ${Math.floor(s/3600)} h`;
+    return new Date(iso).toLocaleString('pt-BR');
+  }
+  function linha(k, v) { return `<div class="row"><span class="k">${k}</span><span class="v">${v}</span></div>`; }
+
+  function renderWppStatus(w) {
+    w = w || {};
+    const badge = document.getElementById('badgeWpp');
+    if (w.grupo_monitorado) badge.innerHTML = '<span class="rec-badge rec-Entrevistar">monitorando</span>';
+    else if (w.autenticado) badge.innerHTML = '<span class="rec-badge rec-Talvez">sem grupo</span>';
+    else if (w.motivo === 'conectando' || w.motivo === 'aguardando_qr') badge.innerHTML = '<span class="st-badge">conectando…</span>';
+    else if (w.motivo === 'qr_expirado') badge.innerHTML = '<span class="rec-badge rec-Talvez">falta escanear o QR</span>';
+    else badge.innerHTML = '<span class="st-badge">desconectado</span>';
+
+    const conn = w.ativo
+      ? `<span class="dot on"></span>rodando · desde ${rel(w.conectado_em)}`
+      : `<span class="dot off"></span>parado`;
+    const grupo = w.grupo_monitorado
+      ? `<span class="dot on"></span>monitorando “${esc((w.grupo && w.grupo.nome) || w.grupo_nome_config || '')}”`
+      : (w.autenticado
+          ? `<span class="dot warn"></span>grupo “${esc(w.grupo_nome_config || '')}” não encontrado`
+          : `<span class="dot off"></span>—`);
+
+    let html = '';
+    html += linha('Status do bot', conn);
+    html += linha('Pareado (QR)', w.autenticado ? '<span class="dot on"></span>sim' : '<span class="dot off"></span>não');
+    html += linha('Grupo', grupo);
+    html += linha('Última checagem de grupo', rel(w.ultima_verificacao));
+    html += linha('Última mensagem no grupo', w.ultima_msg_grupo ? `${rel(w.ultima_msg_grupo)}${w.ultima_msg_tipo ? ' · '+esc(w.ultima_msg_tipo) : ''}` : 'nenhuma ainda');
+    html += linha('Último currículo recebido', w.ultimo_curriculo ? `${rel(w.ultimo_curriculo.em)} · ${esc(w.ultimo_curriculo.contato||'')}` : 'nenhum ainda');
+    html += linha('Currículos nesta execução', String(w.total_curriculos || 0));
+    if (!w.grupo_monitorado && w.autenticado && (w.grupos_visiveis || []).length)
+      html += linha('Grupos que o bot vê', esc(w.grupos_visiveis.join(' · ')));
+    if (w.ultimo_erro) html += linha('Último erro', `<span style="color:var(--critico)">${esc(w.ultimo_erro.msg)}</span> (${rel(w.ultimo_erro.em)})`);
+    document.getElementById('wppStatus').innerHTML = html;
+
+    // Botão único: conectado -> Desconectar; qualquer outro estado -> Conectar.
+    const btn = document.getElementById('btnWppAcao');
+    if (btn) {
+      btn.dataset.acao = w.ativo ? 'desconectar' : 'conectar';
+      btn.textContent = w.ativo ? 'Desconectar' : 'Conectar';
+      btn.className = w.ativo ? 'btn btn-ghost' : 'btn btn-primary';
+    }
+    const dica = document.getElementById('wppAcaoDica');
+    if (dica) {
+      dica.textContent = w.ativo ? ''
+        : (w.motivo === 'aguardando_qr' ? 'Abra WhatsApp > Aparelhos conectados e escaneie o QR acima.'
+        : (w.motivo === 'conectando' ? 'Conectando…'
+        // O QR tem prazo. Quando expira sem ninguém escanear, a tela dizia só
+        // "desconectado" e o TI ia procurar problema de rede — quando o que faltava
+        // era escanear. Agora diz o que aconteceu e o que fazer.
+        : (w.motivo === 'qr_expirado' ? 'O QR anterior expirou sem ser escaneado. Clique em Conectar para gerar outro e escaneie em WhatsApp > Aparelhos conectados.'
+        : 'Gera o QR para parear o número.')));
+    }
+    // "Mais opções" só faz sentido com um número já pareado — sem isso, um botão só na tela.
+    const avancado = document.getElementById('wppAvancado');
+    if (avancado) avancado.classList.toggle('hide', !(w.ativo || w.autenticado));
+
+    // O servidor pode JÁ estar com um QR esperando (autoinicia no boot, ou regerou sozinho
+    // depois de um logout). Antes, o QR só era buscado por quem clicasse em Conectar —
+    // quem abria a aba via um espaço vazio e concluía que estava quebrado.
+    if (w.motivo === 'aguardando_qr' && !window.__wppQrPollStop) pollWhatsAppQr();
+    if (w.motivo !== 'aguardando_qr' && w.ativo && window.__wppQrPollStop) {
+      window.__wppQrPollStop(); window.__wppQrPollStop = null;
+      const area = document.getElementById('qrArea'); if (area) area.innerHTML = '';
+    }
+  }
+
+  // Uma ação só na tela: o estado decide se conecta ou desconecta.
+  function acaoWhatsApp() {
+    const btn = document.getElementById('btnWppAcao');
+    return (btn && btn.dataset.acao === 'desconectar') ? desconectarWhatsApp() : conectarWhatsApp();
+  }
+
+  function renderStatus(s) {
+    document.getElementById('avisoIA').classList.toggle('hide', !!s.groq_ok);
+    document.getElementById('statusGroq').innerHTML = s.groq_ok ? '● Chave Groq configurada' : '○ Sem chave Groq — IA indisponível';
+    const em = s.email || {};
+    // Badge honesto: "ligado" só se o LOOP está de pé, não apenas a config preenchida.
+    const emailVivo = s.email_ativo && em.rodando && !em.em_espera_longa;
+    document.getElementById('badgeEmail').innerHTML = s.email_ativo
+      ? (emailVivo ? '<span class="rec-badge rec-Entrevistar">ligado</span>'
+                   : '<span class="rec-badge rec-Talvez">instável</span>')
+      : '<span class="st-badge">desligado</span><button class="btn btn-ghost btn-sm" style="margin-left:.4rem;" onclick="ativarEmail()">Ativar e-mail</button>';
+    const es = document.getElementById('emailSaude');
+    if (es) {
+      let html = '';
+      html += linha('Loop de checagem', em.rodando ? (em.em_espera_longa ? '<span class="dot warn"></span>em espera longa (falhas seguidas)' : '<span class="dot on"></span>rodando') : '<span class="dot off"></span>parado');
+      html += linha('Última checagem', rel(em.ultima_verificacao));
+      html += linha('Último sucesso', rel(em.ultimo_sucesso));
+      html += linha('Currículos coletados (nesta execução)', String(em.coletados || 0));
+      if (em.ultimo_erro) html += linha('Último erro', `<span style="color:var(--critico)">${esc(em.ultimo_erro.msg)}</span> (${rel(em.ultimo_erro.em)})`);
+      const v = em.varredura;
+      if (v && (v.ativo || v.terminado_em)) {
+        html += linha('Varredura da caixa', v.ativo
+          ? `<span class="dot warn"></span>em andamento — ${v.examinados} examinado(s) · ${v.coletados} currículo(s)`
+          : `<span class="dot on"></span>concluída ${rel(v.terminado_em)} · ${v.examinados} examinado(s) · ${v.coletados} coletado(s)${v.erro ? ' · erro: ' + esc(v.erro) : ''}`);
+      }
+      es.innerHTML = html;
+    }
+    renderWppStatus(s.whatsapp || {});
+  }
+
+  let __statusPoll = null;
+  function iniciarPollStatus() { if (!__statusPoll) __statusPoll = setInterval(atualizarStatus, 3000); }
+  function pararPollStatus() { if (__statusPoll) { clearInterval(__statusPoll); __statusPoll = null; } }
+  async function atualizarStatus() {
+    if (!ehTI) return;
+    try {
+      const r = await fetch('/recrutamento/config/dados');
+      if (r.status === 403) return;
+      const d = await r.json();
+      renderStatus(d._status || {});
+    } catch (e) {}
+  }
+
+  async function carregarConfig() {
+    if (!ehTI) return;
+    const r = await fetch('/recrutamento/config/dados');
+    if (r.status === 403) return;
+    const d = await r.json();
+    // Só preenche os campos do formulário no carregamento inicial (o poll não sobrescreve o que você digita).
+    CAMPOS.forEach(c => { const el = document.getElementById(c); if (el && d[c] !== undefined && document.activeElement !== el) el.value = d[c]; });
+    renderPromptsIA(d.IA_PROMPTS);
+    renderStatus(d._status || {});
+    iniciarPollStatus();
+    carregarSinonimos();
+  }
+  async function carregarSinonimos() {
+    if (!ehTI) return;
+    try {
+      const r = await fetch('/recrutamento/config/sinonimos');
+      if (r.status === 403) return;
+      const d = await r.json();
+      if (d.sucesso) { const el = document.getElementById('cfgSinonimos'); if (el) el.value = d.texto || ''; }
+    } catch (_) {}
+  }
+  async function salvarConfig() {
+    const body = {}; CAMPOS.forEach(c => { const el = document.getElementById(c); if (el) body[c] = el.value.trim(); });
+    const msg = document.getElementById('msgSalvar'); msg.textContent = 'Salvando...';
+    const d = await fetch('/recrutamento/config', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) }).then(r => r.json());
+    msg.textContent = d.sucesso ? ('Salvo.' + (d.reiniciar && d.reiniciar.length ? ' Reinicie para: '+d.reiniciar.join(', ')+'.' : ' Aplicado.')) : (d.erro || 'Falha.');
+    if (d.sucesso) carregarConfig();
+  }
+  async function testarGroq() {
+    const msg = document.getElementById('msgGroq'); msg.textContent = 'Testando...';
+    await salvarConfig();
+    const d = await fetch('/recrutamento/config/testar-groq', { method:'POST' }).then(r => r.json());
+    msg.textContent = d.ok ? d.mensagem : ('Erro: ' + (d.erro || 'falha'));
+  }
+  async function conectarWhatsApp() {
+    const msg = document.getElementById('msgSalvar');
+    const d = await fetch('/recrutamento/config/whatsapp/conectar', { method:'POST' }).then(r => r.json());
+    msg.textContent = d.ok ? (d.mensagem || 'Conexão iniciada.') : ('Erro: ' + (d.erro || 'falha'));
+    if (window.__wppQrPollStop) { window.__wppQrPollStop(); window.__wppQrPollStop = null; }
+    pollWhatsAppQr();
+  }
+  async function desconectarWhatsApp() {
+    const msg = document.getElementById('msgSalvar');
+    const d = await fetch('/recrutamento/config/whatsapp/desconectar', { method:'POST' }).then(r => r.json());
+    msg.textContent = d.ok ? (d.mensagem || 'Desconectado.') : ('Erro: ' + (d.erro || 'falha'));
+    if (window.__wppQrPollStop) { window.__wppQrPollStop(); window.__wppQrPollStop = null; }
+    document.getElementById('qrArea').innerHTML = '';
+  }
+  async function varrerEmail() {
+    const dias = document.getElementById('varredura-dias').value;
+    if (!confirm(`Revisar TODOS os e-mails dos últimos ${dias} dias (lidos e não lidos) procurando currículos? Roda em segundo plano — acompanhe no painel de saúde abaixo.`)) return;
+    const msg = document.getElementById('msgSalvar');
+    const d = await fetch('/recrutamento/config/email/varredura', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ dias: parseInt(dias, 10) }) }).then(r => r.json()).catch(() => ({ erro: 'Erro de conexão.' }));
+    msg.textContent = d.sucesso ? 'Varredura iniciada — progresso no painel de saúde do e-mail.' : (d.erro || 'Falha.');
+  }
+  async function varrerWhatsApp() {
+    if (!confirm('Pedir ao WhatsApp o histórico recente do grupo e procurar currículos? Melhor esforço — o WhatsApp limita quanto do histórico entrega.')) return;
+    const msg = document.getElementById('msgSalvar');
+    const d = await fetch('/recrutamento/config/whatsapp/varredura', { method:'POST' }).then(r => r.json()).catch(() => ({ erro: 'Erro de conexão.' }));
+    msg.textContent = d.ok ? (d.mensagem || 'Varredura solicitada.') : (d.erro || 'Falha.');
+  }
+  async function desvincularWhatsApp() {
+    if (!confirm('Trocar o número? A sessão salva é apagada e será preciso escanear um QR novo — pode ser outro celular. O grupo monitorado continua o mesmo.')) return;
+    const msg = document.getElementById('msgSalvar');
+    const d = await fetch('/recrutamento/config/whatsapp/desvincular', { method:'POST' }).then(r => r.json());
+    msg.textContent = d.ok ? d.mensagem : ('Erro: ' + (d.erro || 'falha'));
+    if (window.__wppQrPollStop) { window.__wppQrPollStop(); window.__wppQrPollStop = null; }
+    document.getElementById('qrArea').innerHTML = '';
+  }
+  function renderWhatsAppQr(pngBase64) {
+    const area = document.getElementById('qrArea');
+    if (!area || !pngBase64) return;
+    area.innerHTML = '<img src="data:image/png;base64,' + pngBase64 + '" style="image-rendering:pixelated; width:220px; height:220px;" alt="QR WhatsApp"><br><span class="small">Escaneie no WhatsApp.</span>';
+  }
+  async function pollWhatsAppQr() {
+    const area = document.getElementById('qrArea');
+    if (!area) return;
+    area.innerHTML = '<span class="small">Aguardando QR Code...</span>';
+    const intervalo = setInterval(async () => {
+      try {
+        const r = await fetch('/recrutamento/config/whatsapp/qr');
+        const j = await r.json();
+        if (j && j.hasQr && j.pngBase64) renderWhatsAppQr(j.pngBase64);
+      } catch (e) {}
+    }, 1200);
+    window.__wppQrPollStop = () => { clearInterval(intervalo); };
+  }
+  async function ativarEmail() {
+    const campos = ['EMAIL_HOST','EMAIL_PORT','EMAIL_USER','EMAIL_PASS','EMAIL_INTERVALO_MS'];
+    const body = {}; campos.forEach(c => { const el = document.getElementById(c); if (el) body[c] = el.value.trim(); });
+    const msg = document.getElementById('msgSalvar'); msg.textContent = 'Ativando...';
+    const d = await fetch('/recrutamento/config', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) }).then(r => r.json());
+    msg.textContent = d.sucesso ? 'E-mail ativado/atualizado.' : (d.erro || 'Falha.');
+    if (d.sucesso) carregarConfig();
+  }
+
+  async function salvarSinonimos() {
+    const el = document.getElementById('cfgSinonimos');
+    const msg = document.getElementById('msgSinonimos');
+    if (!el || !msg) return;
+    msg.textContent = 'Salvando…';
+    try {
+      const r = await fetch('/recrutamento/config/sinonimos', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ texto: el.value }) });
+      if (r.status === 404) { msg.textContent = 'O servidor está numa versão antiga — reinicie o servidor e tente de novo.'; return; }
+      const d = await r.json();
+      msg.textContent = d.sucesso ? 'Salvo — vale na próxima busca.' : (d.erro || 'Falha.');
+    } catch (e) { msg.textContent = 'Erro de conexão — o servidor está no ar?'; }
+  }
+
+  init();
+</script>
+</body>
+</html>
